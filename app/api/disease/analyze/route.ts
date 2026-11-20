@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withAnalytics } from "@/lib/analytics/server";
 
 const DEFAULT_BASE_URL = "https://vegadurmin-farmrisk-disease-detection.hf.space";
 
@@ -207,7 +208,7 @@ async function callGradioAPI(baseUrl: string, file: Blob, fileName: string) {
  *  2. Hugging Face Spaces Gradio API (/gradio_api/upload + /gradio_api/call/gradio_analyze)
  *  3. Split endpoints (/api/v1/predict + /api/v1/advisory)
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get("file");
@@ -355,3 +356,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

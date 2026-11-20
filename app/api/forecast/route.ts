@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { withAnalytics } from "@/lib/analytics/server";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const lat = searchParams.get("lat");
@@ -41,3 +42,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }
+
+export const GET = withAnalytics(handleGET);

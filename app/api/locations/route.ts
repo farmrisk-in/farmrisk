@@ -3,8 +3,9 @@ import {
   searchLocationsWithFallback,
   reverseGeocodeWithFallback,
 } from "@/lib/services/locationService";
+import { withAnalytics } from "@/lib/analytics/server";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const mode = searchParams.get("mode");
 
@@ -49,3 +50,5 @@ export async function GET(request: NextRequest) {
     { status: 400 },
   );
 }
+
+export const GET = withAnalytics(handleGET);

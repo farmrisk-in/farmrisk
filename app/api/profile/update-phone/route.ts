@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/supabase/server";
 import { normalizePhoneNumber } from "@/lib/auth/phone";
+import { withAnalytics } from "@/lib/analytics/server";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const supabase = await createClient();
 
@@ -69,3 +70,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

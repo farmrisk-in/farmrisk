@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withAnalytics } from "@/lib/analytics/server";
 
 const DEFAULT_BASE_URL = "https://vegadurmin-farmrisk-disease-detection.hf.space";
 
@@ -10,7 +11,7 @@ function getBaseUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
-export async function GET() {
+async function handleGET() {
   const baseUrl = getBaseUrl();
   try {
     // 1. Try REST /health or /api/v1/health
@@ -70,3 +71,5 @@ export async function GET() {
     );
   }
 }
+
+export const GET = withAnalytics(handleGET);

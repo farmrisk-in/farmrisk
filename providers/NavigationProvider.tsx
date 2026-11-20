@@ -3,6 +3,7 @@
 import { createContext, useState, useEffect, ReactNode } from "react";
 import { navigationItems } from "@/constants/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { track } from "@/lib/analytics/client";
 
 type pageProp = {
   name: string;
@@ -52,6 +53,12 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       setCPage(navigationItems[0]);
     }
   }, [loading, user, currentPage.name]);
+
+  // One event per dashboard section the user opens (the app is state-driven,
+  // so the URL never changes).
+  useEffect(() => {
+    track("page_viewed", { page: currentPage.name });
+  }, [currentPage.name]);
 
   const setCurrentPage = (page: string) => {
     const foundPage = pages.find((p) => p.name === page);

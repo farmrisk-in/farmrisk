@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { fetchWeatherApi } from "openmeteo";
 import { Lightning, OpenMeteoResponse, WmoEntry } from "@/types/weather";
 import { lightningRisk } from "@/lib/services/lightningRisk";
+import { withAnalytics } from "@/lib/analytics/server";
 
 const pickIcon = (entry: WmoEntry | undefined, isDay: boolean) =>
   (entry && (entry.icon[isDay ? "day" : "night"] || entry.icon.day)) || "";
@@ -454,7 +455,7 @@ function toLocalIso(utcSeconds: number, offsetSeconds: number): string {
   return wallClock + formatOffset(offsetSeconds);
 }
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const lat = searchParams.get("lat");
   const lng = searchParams.get("lng");
@@ -622,3 +623,5 @@ export async function GET(request: NextRequest) {
 
   return Response.json(weatherData);
 }
+
+export const GET = withAnalytics(handleGET);

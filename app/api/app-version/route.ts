@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { withAnalytics } from "@/lib/analytics/server";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function handleGET() {
   return NextResponse.json(
     {
       minVersion: "1.0.1",
@@ -23,3 +24,5 @@ export async function GET() {
     }
   );
 }
+
+export const GET = withAnalytics(handleGET);

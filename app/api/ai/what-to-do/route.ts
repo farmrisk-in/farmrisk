@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { withAnalytics } from "@/lib/analytics/server";
 
 /**
  * POST /api/ai/what-to-do
@@ -10,7 +11,7 @@ import { upstreamHeaders } from "@/lib/upstream";
  * fallback) from the existing recommendation systems and returns at most two
  * items. This route only forwards the full advisory payload.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -67,3 +68,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

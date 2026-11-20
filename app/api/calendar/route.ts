@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import csv from "csv-parser";
 import { reverseGeocodeWithFallback } from "@/lib/services/locationService";
+import { withAnalytics } from "@/lib/analytics/server";
 
 async function reverseGeocode(lat: number, lng: number): Promise<{ state: string; district: string }> {
   const result = await reverseGeocodeWithFallback(lat, lng);
@@ -243,7 +244,7 @@ async function fetchCalendarRows(
 // Route Handlers (Supports GET and POST)
 // -------------------------------------------------------------
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const latStr = searchParams.get("lat");
@@ -303,7 +304,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -360,3 +361,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const GET = withAnalytics(handleGET);
+export const POST = withAnalytics(handlePOST);

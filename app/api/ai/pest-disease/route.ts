@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { withAnalytics } from "@/lib/analytics/server";
 
 /**
  * POST /api/ai/pest-disease
@@ -9,7 +10,7 @@ import { upstreamHeaders } from "@/lib/upstream";
  * band and retrieves crop-filtered ICAR knowledge; this route only forwards
  * the full advisory payload and returns the structured card.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -70,3 +71,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

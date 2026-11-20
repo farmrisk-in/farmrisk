@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/supabase/server";
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { withAnalytics } from "@/lib/analytics/server";
 
-export async function POST() {
+async function handlePOST() {
   try {
     const supabase = await createClient();
 
@@ -111,3 +112,5 @@ export async function POST() {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

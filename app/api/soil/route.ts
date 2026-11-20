@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { fromFile } from 'geotiff';
 import path from 'path';
 import fs from 'fs';
+import { withAnalytics } from "@/lib/analytics/server";
 
 const WRB_TO_SOIL: Record<number, { wrb: string; soil_type: string; note: string }> = {
     0: { wrb: "Acrisols", soil_type: "Red Soil", note: "Acidic and highly weathered; red-yellow soils" },
@@ -36,7 +37,7 @@ const WRB_TO_SOIL: Record<number, { wrb: string; soil_type: string; note: string
     29: { wrb: "Vertisols", soil_type: "Black Cotton Soil", note: "Swell-shrink clays of the Deccan" },
 };
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const latStr = searchParams.get('lat');
@@ -95,3 +96,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
   }
 }
+
+export const GET = withAnalytics(handleGET);

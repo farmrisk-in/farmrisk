@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { computeRiskScores, type ComputeRiskInput } from "./riskScores";
 import { content, loaders, type LanguageCode } from "@/constants/content";
+import { withAnalytics } from "@/lib/analytics/server";
 
 /**
  * POST /api/risk
@@ -43,7 +44,7 @@ import { content, loaders, type LanguageCode } from "@/constants/content";
  *   language:          string
  * }
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const body = await request.json();
     const input: ComputeRiskInput = {
@@ -91,3 +92,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const POST = withAnalytics(handlePOST);

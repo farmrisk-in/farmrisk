@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findNearestKVKs } from "@/lib/services/kvkService";
 import { reverseGeocodeWithFallback } from "@/lib/services/locationService";
+import { withAnalytics } from "@/lib/analytics/server";
 
 /**
  * GET /api/kvk
@@ -10,7 +11,7 @@ import { reverseGeocodeWithFallback } from "@/lib/services/locationService";
  * - lon / lng: longitude (e.g. 72.65)
  * - district: (optional) query district name. If not provided, reverse geocoding will determine it.
  */
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const latStr = searchParams.get("lat");
@@ -56,3 +57,5 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const GET = withAnalytics(handleGET);

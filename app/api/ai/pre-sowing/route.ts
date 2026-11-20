@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { withAnalytics } from "@/lib/analytics/server";
 
 /**
  * POST /api/ai/pre-sowing
@@ -8,7 +9,7 @@ import { upstreamHeaders } from "@/lib/upstream";
  * (`/api/advisory/pre-sowing` on ADVISORY_MODEL_URL).
  * Returns all 7 markdown sections with RAG sources metadata.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -64,3 +65,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withAnalytics(handlePOST);

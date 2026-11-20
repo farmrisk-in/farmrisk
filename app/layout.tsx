@@ -4,6 +4,7 @@ import { content } from "../constants/content";
 import { siteUrl } from "@/lib/siteUrl";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { AnalyticsProvider } from "@/providers/AnalyticsProvider";
 import { LanguageProvider } from "@/providers/LanguageProvider";
 import QueryProvider from "@/providers/QueryProvider";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -70,7 +71,9 @@ export default function RootLayout({
         <QueryProvider>
           <LanguageProvider>
             <AuthProvider>
-              <TooltipProvider>{children}</TooltipProvider>
+              <AnalyticsProvider>
+                <TooltipProvider>{children}</TooltipProvider>
+              </AnalyticsProvider>
             </AuthProvider>
           </LanguageProvider>
           <ReactQueryDevtools initialIsOpen={false} />

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { withAnalytics } from "@/lib/analytics/server";
 
 // Haversine formula to compute true geographical distances
 function getDistance(
@@ -26,7 +27,7 @@ function getDistance(
   return R * c;
 }
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const latParam = searchParams.get("lat");
@@ -167,3 +168,5 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const GET = withAnalytics(handleGET);
