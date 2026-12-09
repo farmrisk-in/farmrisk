@@ -868,6 +868,8 @@ export const bn = {
   },
   solution: {
     badge: "সমাধান",
+    getItOn: "এখানে পান",
+    scanToDownload: "আপনার মোবাইলে ডাউনলোড করতে স্ক্যান করুন",
     headingPart1: "কৃষিকে শক্তিশালী করছে ",
     headingHighlight: "জলবায়ু-বুদ্ধিমত্তা",
     headingPart2: "",

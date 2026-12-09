@@ -849,6 +849,8 @@ export const te = {
   },
   solution: {
     badge: "పరిష్కారం",
+    getItOn: "ఇక్కడ పొందండి",
+    scanToDownload: "మీ మొబైల్‌లో డౌన్‌లోడ్ చేయడానికి స్కాన్ చేయండి",
     headingPart1: "వ్యవసాయానికి తోడుగా ",
     headingHighlight: "వాతావరణ మేధస్సు",
     headingPart2: "",

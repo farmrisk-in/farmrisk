@@ -21,7 +21,18 @@ export function cleanAdvisoryText(text: string | null | undefined): string {
       // Even part count = odd number of "*": an unmatched marker, drop them all.
       if (parts.length % 2 === 0) return parts.join("");
       // Odd-indexed parts are highlighted: "* शब्द *" -> "*शब्द*".
-      return parts.map((p, i) => (i % 2 === 1 ? p.trim() : p)).join("*");
+      // Move padding outside the asterisks instead of dropping it, so
+      // "across* 4 *rainy" stays "across *4* rainy", never "across4rainy".
+      return parts
+        .map((p, i) => {
+          if (i % 2 === 0) return p;
+          const lead = /^\s/.test(p) ? " " : "";
+          const trail = /\s$/.test(p) ? " " : "";
+          return `${lead}*${p.trim()}*${trail}`;
+        })
+        .join("")
+        .replace(/ {2,}/g, " ")
+        .trim();
     })
     .join("\n");
 }

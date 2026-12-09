@@ -67,12 +67,12 @@ export const UserBaseCounter: React.FC<UserBaseCounterProps> = ({
       transition={{ duration: 0.6 }}
       className={cn("text-left flex flex-col items-start", className)}
     >
-      <div className="relative mb-3 flex flex-col items-start">
+      <div className="relative flex flex-row flex-wrap items-center gap-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="flex justify-start mb-4"
+          className="flex justify-start"
         >
           <div className="flex -space-x-3">
             {avatarData.map((avatar, i) => (

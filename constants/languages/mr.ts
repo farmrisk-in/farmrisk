@@ -889,6 +889,8 @@ export const mr = {
   },
   solution: {
     badge: "उपाय",
+    getItOn: "येथून मिळवा",
+    scanToDownload: "तुमच्या मोबाइलवर डाउनलोड करण्यासाठी स्कॅन करा",
     headingPart1: "शेतीला ",
     headingHighlight: "हवामान बुद्धिमत्तेने",
     headingPart2: " सक्षम करणे",

@@ -891,6 +891,8 @@ export const hi = {
   },
   solution: {
     badge: "समाधान",
+    getItOn: "इस पर पाएँ",
+    scanToDownload: "अपने मोबाइल पर डाउनलोड करने के लिए स्कैन करें",
     headingPart1: "कृषि को ",
     headingHighlight: "जलवायु बुद्धिमत्ता",
     headingPart2: " से सशक्त बनाना",

@@ -868,6 +868,8 @@ export const ml = {
   },
   solution: {
     badge: "പരിഹാരം",
+    getItOn: "ഇവിടെ നിന്ന് നേടൂ",
+    scanToDownload: "നിങ്ങളുടെ മൊബൈലിൽ ഡൗൺലോഡ് ചെയ്യാൻ സ്കാൻ ചെയ്യൂ",
     headingPart1: "കൃഷിക്ക് കരുത്ത് ",
     headingHighlight: "കാലാവസ്ഥാ ബുദ്ധിയിലൂടെ",
     headingPart2: "",

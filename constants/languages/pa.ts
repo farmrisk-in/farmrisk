@@ -865,6 +865,8 @@ export const pa = {
   },
   solution: {
     badge: "ਹੱਲ",
+    getItOn: "ਇੱਥੋਂ ਪ੍ਰਾਪਤ ਕਰੋ",
+    scanToDownload: "ਆਪਣੇ ਮੋਬਾਈਲ 'ਤੇ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਸਕੈਨ ਕਰੋ",
     headingPart1: "ਖੇਤੀ ਨੂੰ ਸਸ਼ਕਤ ਬਣਾਉਣਾ, ",
     headingHighlight: "ਜਲਵਾਯੂ ਦੀ ਸਮਝ ਨਾਲ",
     headingPart2: "",

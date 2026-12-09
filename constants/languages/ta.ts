@@ -905,6 +905,8 @@ export const ta = {
   },
   solution: {
     badge: "தீர்வு",
+    getItOn: "இங்கே பெறுங்கள்",
+    scanToDownload: "உங்கள் மொபைலில் பதிவிறக்க ஸ்கேன் செய்யுங்கள்",
     headingPart1: "விவசாயத்திற்கு ",
     headingHighlight: "காலநிலை நுண்ணறிவை",
     headingPart2: " வழங்கி மேம்படுத்துதல்",

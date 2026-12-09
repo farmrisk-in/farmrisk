@@ -196,7 +196,7 @@ export default function WeatherSummary() {
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed text-justify">
           {displaySummary}
         </p>
       </div>

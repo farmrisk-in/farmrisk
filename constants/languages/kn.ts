@@ -858,6 +858,8 @@ export const kn = {
   },
   solution: {
     badge: "ಪರಿಹಾರ",
+    getItOn: "ಇಲ್ಲಿ ಪಡೆಯಿರಿ",
+    scanToDownload: "ನಿಮ್ಮ ಮೊಬೈಲ್‌ನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
     headingPart1: "ಕೃಷಿಗೆ ಶಕ್ತಿ ತುಂಬುವ ",
     headingHighlight: "ಹವಾಮಾನ ಬುದ್ಧಿಮತ್ತೆ",
     headingPart2: "",

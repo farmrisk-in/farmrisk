@@ -893,47 +893,49 @@ export const en = {
     goToSource: "Go to source",
   },
   solution: {
-    badge: "The Solution",
+    badge: "Why FarmRisk",
+    getItOn: "GET IT ON",
+    scanToDownload: "Scan to download on your mobile",
     headingPart1: "Empowering agriculture with ",
     headingHighlight: "climate intelligence",
     headingPart2: "",
     description:
-      "FarmRisk bridges the gap between complex atmospheric science and daily farming decisions, translating weather forecasts, IMD observations and soil-water modelling into localized actions.",
+      "FarmRisk bridges the gap between complex atmospheric science and everyday farming decisions by translating weather forecasts and soil-water modelling into actionable insights, helping farmers decide when to irrigate, when to spray, and when to protect their crops.",
     pillars: [
       {
         id: "precision",
-        title: "Hyper-Local Precision",
+        title: "Forecasts You Can Check",
         description:
-          "GPS-targeted, village-level weather forecasts customized for your specific coordinates.",
+          "GPS-targeted, village-level weather forecasts, corrected using observations.",
         icon: "Locate",
       },
       {
         id: "actionable",
-        title: "Actionable Advisories",
+        title: "Actionable Insights",
         description:
-          "AI-driven farm advisories converting complex forecasts into clear agricultural actions.",
+          "AI-driven farm advisories converting forecasts and root-zone soil moisture into agricultural actions.",
         icon: "BrainCircuit",
       },
       {
         id: "alerts",
         title: "Real-Time Hazard Alerts",
         description:
-          "Lightning, storm and frost risk shown on your dashboard for the next 24 hours.",
+          "Lightning, storm and frost risk shown on your dashboard for coming hours and days.",
         icon: "Zap",
       },
       {
         id: "multilingual",
-        title: "Local Language Support",
+        title: "In the Language You Speak",
         description:
-          "Entire interface and crop advisories translated natively into regional Indian languages.",
+          "Advice in simple, spoken Hindi and other Indian languages, not stiff textbook translation.",
         icon: "Languages",
       },
     ],
     stats: [
-      { value: "24 Hr", label: "Hourly Weather" },
+      { value: "Hourly", label: "Forecast updates" },
       { value: "15-Day", label: "Weather Outlook" },
       { value: "11", label: "Languages Supported" },
-      { value: "Hourly", label: "Forecast updates" },
+      { value: "5", label: "Weather Hazards Scored" },
     ],
   },
   choice: {

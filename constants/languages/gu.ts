@@ -890,6 +890,8 @@ export const gu = {
   },
   solution: {
     badge: "ઉકેલ",
+    getItOn: "અહીંથી મેળવો",
+    scanToDownload: "તમારા મોબાઇલ પર ડાઉનલોડ કરવા સ્કેન કરો",
     headingPart1: "કૃષિને ",
     headingHighlight: "હવામાન બુદ્ધિથી",
     headingPart2: " સક્ષમ બનાવવું",

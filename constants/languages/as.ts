@@ -894,6 +894,8 @@ export const as = {
   },
   solution: {
     badge: "সমাধান",
+    getItOn: "ইয়াত পাওক",
+    scanToDownload: "আপোনাৰ মোবাইলত ডাউনলোড কৰিবলৈ স্কেন কৰক",
     headingPart1: "",
     headingHighlight: "জলবায়ুৰ তথ্যৰে",
     headingPart2: " কৃষিক শক্তিশালী কৰা",
