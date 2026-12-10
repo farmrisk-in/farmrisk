@@ -26,22 +26,6 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const [currentPage, setCPage] = useState<pageProp>(navigationItems[0]);
 
-  // Restore the last visited page from storage, but only if the current auth
-  // state is allowed to see it. A page that is locked (FarmRisk / Profile)
-  // must never be restored for a signed-out user — that would let the free
-  // dashboard inherit the previous authenticated session's state.
-  useEffect(() => {
-    if (loading) return;
-    const lastPage = localStorage.getItem("lastPage");
-    if (lastPage) {
-      const foundPage = pages.find((p) => p.name === lastPage);
-      if (foundPage && (!foundPage.isLocked || !!user)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setCPage(foundPage);
-      }
-    }
-  }, [loading, user]);
-
   // If the currently displayed page becomes locked because the auth state
   // changed (sign out, session expiry, …), bounce back to the default page so
   // the UI reflects the current authentication immediately.
@@ -63,7 +47,6 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const setCurrentPage = (page: string) => {
     const foundPage = pages.find((p) => p.name === page);
     if (foundPage) {
-      localStorage.setItem("lastPage", foundPage.name);
       setCPage(foundPage);
     }
   };

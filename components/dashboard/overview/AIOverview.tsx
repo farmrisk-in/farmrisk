@@ -145,7 +145,7 @@ const AIOverview = ({ selectedCrop }: AIOverviewProps) => {
           </div>
         ) : (
           <div className=" pr-1 scrollbar-thin scrollbar-thumb-emerald-500/20 scrollbar-track-transparent">
-            <p className="text-xs max-h-30 sm:text-sm text-foreground/90 font-medium leading-relaxed tracking-normal whitespace-pre-wrap animate-in fade-in duration-300">
+            <p className="text-xs max-h-30 sm:text-sm text-foreground/90 font-medium leading-relaxed tracking-normal text-justify whitespace-pre-wrap animate-in fade-in duration-300">
               {formattedText}
             </p>
           </div>

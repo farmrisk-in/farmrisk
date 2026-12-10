@@ -10,6 +10,7 @@ import { UserBaseCounter } from "@/components/ui/UserCount";
 import Image from "next/image";
 import { NavBar } from "@/components/home/Navbar";
 import { Highlight } from "@/components/ui/hero-highlight";
+import { AppDownload } from "@/components/home/AppDownload";
 
 const transitionVariants = {
   container: {
@@ -105,6 +106,9 @@ export function Hero({ userCount, suffix }: HeroProps) {
                   <div className="mt-8 w-full flex justify-start">
                     <UserBaseCounter totalUsers={userCount} append={suffix} />
                   </div>
+                  <div className="mt-4 w-full flex justify-start">
+                    <AppDownload />
+                  </div>
                 </AnimatedGroup>
 
                 <AnimatedGroup
@@ -172,19 +176,19 @@ export function Hero({ userCount, suffix }: HeroProps) {
                   <Link className="cursor-pointer" href={user ? "/dashboard" : "/auth/login"}>
                     <div className="rounded-2xl rounded-b-none lg:rounded-b-2xl border-border bg-background p-2 shadow-2xl ring-1">
                       <Image
-                        src="/dashlight.webp"
+                        src="/dashboard-light.webp"
                         alt={t.landing.dashboardPreviewAlt}
-                        width={2200}
-                        height={1200}
+                        width={2000}
+                        height={1460}
                         priority
                         className="block dark:hidden w-full h-auto rounded-xl"
                       />
 
                       <Image
-                        src="/dashdark.webp"
+                        src="/dashboard-dark.webp"
                         alt={t.landing.dashboardPreviewAlt}
-                        width={2200}
-                        height={1200}
+                        width={2000}
+                        height={1460}
                         priority
                         className="hidden dark:block w-full h-auto rounded-xl"
                       />

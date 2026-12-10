@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import RiskChart from "@/components/ui/riskChart";
+import RiskChart, { riskColor } from "@/components/ui/riskChart";
 import { useRisk } from "@/hooks/useRisk";
 import {
   CloudRainWind,
@@ -15,7 +15,7 @@ import {
   Gauge,
 } from "lucide-react";
 import { useLocationContext } from "@/providers/LocationProvider";
-import { Badge } from "@/components/ui/badge";
+import { RiskBanner } from "@/components/ui/RiskBanner";
 import { useLanguage } from "@/hooks/useLanguage";
 
 // Human-readable labels and Lucide icons for each hazard key — labels are resolved via t at render time
@@ -38,9 +38,9 @@ function RiskSkeleton() {
         <Skeleton className="h-4 w-28 rounded-sm" />
         <Skeleton className="h-4 w-16 rounded-full" />
       </div>
-      {/* 2x3 on mobile, 1x5 on tablet/laptop and up */}
-      <div className="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 gap-2 sm:gap-3 w-full justify-items-center items-center my-auto">
-        {HAZARD_KEYS.map((k) => (
+      {/* 2x3 on mobile, 1x6 on tablet/laptop and up */}
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 w-full justify-items-center items-center my-auto">
+        {["overall", ...HAZARD_KEYS].map((k) => (
           <div
             key={k}
             className="flex flex-col items-center gap-1.5 w-full max-w-[100px]"
@@ -91,24 +91,38 @@ export default function Risk() {
       <div className="flex items-center gap-2 text-foreground text-xs font-bold uppercase border-b border-border tracking-wider mb-2 pb-2">
         <Gauge className="size-4.5" />
         {t.dashboard.agricultureRisk}
-        {overall && (
-          <Badge
-            variant={"default"}
-            className="text-[10px] ml-auto rounded-sm"
-            style={{
-              background: overallBg(overall.score),
-              color: overallFg(overall.score),
-            }}
-          >
-            {t.dashboard.overall}: {overall.band}
-          </Badge>
-        )}
       </div>
+      {overall && (
+        <RiskBanner
+          label={`${t.dashboard.overall} ${t.dashboard.riskLevel}`}
+          band={
+            overall.score >= 80
+              ? t.dashboard.hazardBandExtreme
+              : overall.score >= 60
+                ? t.dashboard.hazardBandHigh
+                : overall.score >= 40
+                  ? t.dashboard.hazardBandModerate
+                  : overall.score >= 20
+                    ? t.dashboard.hazardBandLow
+                    : t.dashboard.hazardBandNoRisk
+          }
+          score={overall.score}
+          color={riskColor(overall.score)}
+        />
+      )}
       {/* Grid:
           - Mobile (< 640px): 2x3 (grid-cols-3)
-          - Tablet and up (>= 640px): 1x5 (sm:grid-cols-5, xl:grid-cols-5, 2xl:grid-cols-5)
+          - Tablet and up (>= 640px): 1x6 (sm:grid-cols-6)
       */}
-      <div className="grid grid-cols-3 sm:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-5 gap-2 sm:gap-3 w-full justify-items-center items-center my-auto">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 w-full justify-items-center items-center my-auto">
+        {overall && (
+          <RiskChart
+            icon={<Gauge />}
+            title={t.dashboard.overall}
+            score={overall.score}
+            reasons={[overall.summary]}
+          />
+        )}
         {HAZARD_KEYS.map((key) => {
           const hazard = data[key as keyof typeof data] as
             | {
@@ -180,22 +194,4 @@ export default function Risk() {
       )}*/}
     </div>
   );
-}
-
-// ------------------------------------------------------------------ colour helpers for overall badge
-
-function overallBg(score: number): string {
-  if (score >= 80) return "rgba(229,62,62,0.15)";
-  if (score >= 60) return "rgba(221,107,32,0.15)";
-  if (score >= 40) return "rgba(214,158,46,0.15)";
-  if (score >= 20) return "rgba(56,161,105,0.15)";
-  return "rgba(113,128,150,0.12)";
-}
-
-function overallFg(score: number): string {
-  if (score >= 80) return "#e53e3e";
-  if (score >= 60) return "#dd6b20";
-  if (score >= 40) return "#d69e2e";
-  if (score >= 20) return "#38a169";
-  return "#718096";
 }
