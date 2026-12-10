@@ -37,7 +37,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       // Navigation state can point at locked pages (FarmRisk / Profile) that a
       // signed-out user must not land on — clear it.
-      localStorage.removeItem("lastPage");
       localStorage.removeItem("awpl-auth");
       localStorage.removeItem("supabase.auth.token");
 

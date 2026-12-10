@@ -2,7 +2,8 @@
 
 import React from "react";
 import { LoaderFive } from "@/components/ui/loader";
-import { riskColor } from "@/components/ui/riskChart";
+import RiskChart, { riskColor } from "@/components/ui/riskChart";
+import { RiskBanner } from "@/components/ui/RiskBanner";
 import { usePestDisease } from "@/hooks/usePestDisease";
 import { useLanguage } from "@/hooks/useLanguage";
 import { type PestDiseaseCardResponse } from "@/lib/api/pestDisease";
@@ -287,6 +288,12 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
   const score = card?.score ?? 0;
   const color = riskColor(score);
   const band = card?.risk ?? "";
+  // Localised label for the gauge, kept in step with the card's own band.
+  const gaugeBand = {
+    HIGH: t.dashboard.hazardBandHigh,
+    MEDIUM: t.dashboard.hazardBandModerate,
+    LOW: t.dashboard.hazardBandLow,
+  }[band];
   const isGeneral = card?.is_general ?? selectedCrop.id.toLowerCase() === "general";
 
   // Sources backing the named pests/diseases (for RAG transparency).
@@ -299,8 +306,7 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
 
   return (
     <div className="w-full bg-card border border-border text-foreground rounded-xl shadow-sm p-5 select-none flex flex-col">
-      {/* Header row — title cluster with the SOURCES control beside the title,
-          risk band pinned right */}
+      {/* Header row — title with the SOURCES control beside it */}
       <div className="flex items-center gap-2 text-foreground text-xs font-bold uppercase border-b border-border tracking-wider mb-2.5 pb-2 shrink-0">
         <Bug className="size-4.5 shrink-0" style={{ color }} />
         {title}
@@ -348,13 +354,16 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
               {t.dashboard.noSources}
             </span>
           ))}
-        <span
-          className="text-[10px] font-bold px-2 py-0.5 rounded-md ml-auto"
-          style={{ background: `${color}20`, color }}
-        >
-          {band}
-        </span>
       </div>
+
+      {!error && band && (
+        <RiskBanner
+          label={t.dashboard.riskLevel}
+          band={gaugeBand ?? band}
+          score={score}
+          color={color}
+        />
+      )}
 
       {/* Body — content-driven height. No flex-1 filler: the card grows with
           the summary and actions, never leaving a forced empty area. */}
@@ -365,6 +374,17 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
           </p>
         ) : (
           <>
+            <div className="w-full flex justify-center pb-4">
+              <RiskChart
+                icon={<Bug />}
+                title={title}
+                score={score}
+                band={gaugeBand}
+                color={color}
+                reasons={card?.driver ? [card.driver] : undefined}
+              />
+            </div>
+
             {/* One summary paragraph — key terms highlighted, advisory-sized */}
             {card?.summary && (
               <p
