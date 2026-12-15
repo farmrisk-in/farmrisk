@@ -549,6 +549,8 @@ export const kn = {
     noteFeelsWarmer:
       "ಗಾಳಿಯ ತಾಪಮಾನಕ್ಕಿಂತ {{value}}°C ವರೆಗೆ ಹೆಚ್ಚು ಬಿಸಿಯಾಗಿ ಅನಿಸುತ್ತದೆ ({{time}})",
     noteFeelsSimilar: "ಗಾಳಿಯ ತಾಪಮಾನದಂತೆಯೇ ಅನಿಸುತ್ತದೆ",
+    noteFeelsColder:
+      "ಗಾಳಿಯ ತಾಪಮಾನಕ್ಕಿಂತ {{value}}°C ವರೆಗೆ ಹೆಚ್ಚು ತಂಪಾಗಿ ಅನಿಸುತ್ತದೆ ({{time}})",
     noteUvPeak: "ಗರಿಷ್ಠ ಮಟ್ಟ: {{category}} ({{value}}), {{time}} ಹೊತ್ತಿಗೆ",
     noteGustPeak:
       "ಗರಿಷ್ಠ ರಭಸದ ಗಾಳಿ {{gust}} {{unit}}, ನಿರಂತರ ಗಾಳಿ {{wind}} {{unit}}",

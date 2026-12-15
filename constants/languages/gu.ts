@@ -564,6 +564,8 @@ export const gu = {
     noteFeelsWarmer:
       "હવાના તાપમાન કરતાં {{value}}°C સુધી વધુ ગરમ લાગશે ({{time}})",
     noteFeelsSimilar: "હવાના તાપમાન જેટલું જ લાગશે",
+    noteFeelsColder:
+      "હવાના તાપમાન કરતાં {{value}}°C સુધી વધુ ઠંડું લાગશે ({{time}})",
     noteUvPeak: "સૌથી ઊંચું સ્તર: {{category}} ({{value}}), {{time}} એ",
     noteGustPeak:
       "સૌથી તેજ ઝાપટું {{gust}} {{unit}}, જ્યારે સતત પવન {{wind}} {{unit}}",

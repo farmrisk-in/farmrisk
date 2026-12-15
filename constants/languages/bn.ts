@@ -553,6 +553,8 @@ export const bn = {
     noteFeelsWarmer:
       "বাতাসের তাপমাত্রার চেয়ে {{value}}°C পর্যন্ত বেশি গরম লাগবে ({{time}})",
     noteFeelsSimilar: "বাতাসের তাপমাত্রার মতোই লাগবে",
+    noteFeelsColder:
+      "বাতাসের তাপমাত্রার চেয়ে {{value}}°C পর্যন্ত বেশি ঠান্ডা লাগবে ({{time}})",
     noteUvPeak: "সর্বোচ্চ মাত্রা: {{category}} ({{value}}), {{time}}-এ",
     noteGustPeak:
       "সর্বোচ্চ দমকা হাওয়া {{gust}} {{unit}}, আর টানা বাতাস {{wind}} {{unit}}",

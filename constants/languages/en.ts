@@ -567,6 +567,8 @@ export const en = {
     noteFeelsWarmer:
       "Feels up to {{value}}°C warmer than air temperature ({{time}})",
     noteFeelsSimilar: "Feels similar to air temperature",
+    noteFeelsColder:
+      "Feels up to {{value}}°C colder than air temperature ({{time}})",
     noteUvPeak: "Peak category: {{category}} ({{value}}) at {{time}}",
     noteGustPeak:
       "Peak gust {{gust}} {{unit}} vs {{wind}} {{unit}} sustained wind",
