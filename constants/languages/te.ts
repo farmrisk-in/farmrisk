@@ -542,6 +542,8 @@ export const te = {
     zeroDefault: "రాబోయే 24 గంటల్లో సున్నా కంటే ఎక్కువ విలువలు లేవు",
     noteFeelsWarmer: "గాలి ఉష్ణోగ్రత కంటే {{value}}°C వరకు వేడిగా అనిపిస్తుంది ({{time}})",
     noteFeelsSimilar: "గాలి ఉష్ణోగ్రతకు దాదాపు సమానంగా అనిపిస్తుంది",
+    noteFeelsColder:
+      "గాలి ఉష్ణోగ్రత కంటే {{value}}°C వరకు చల్లగా అనిపిస్తుంది ({{time}})",
     noteUvPeak: "గరిష్ట వర్గం: {{category}} ({{value}}), {{time}} సమయంలో",
     noteGustPeak: "గరిష్ట ఈదురు గాలి {{gust}} {{unit}}, నిరంతర గాలి {{wind}} {{unit}}",
     uvLow: "తక్కువ",

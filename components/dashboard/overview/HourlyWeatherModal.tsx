@@ -102,6 +102,8 @@ export function HourlyWeatherModal({
     u === "mm" ? t.dashboard.unitMm : u === "kph" ? t.dashboard.unitKmh : u;
   const [expanded, setExpanded] = useState(true);
   const [selected, setSelected] = useState<string | null>("temp");
+  // Hour under the pointer / last tapped, tied to the chart it was picked on
+  const [picked, setPicked] = useState<{ key: string; i: number } | null>(null);
   const modalCardRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape
@@ -229,8 +231,9 @@ export function HourlyWeatherModal({
     const bot = 172;
 
     let lo: number, hi: number;
-    const vmax = Math.max(...v, 0);
-    const vmin = Math.min(...v, 0);
+    // Extremes of the data itself (mixing in 0 made "Min" always 0 and its hour undefined)
+    const vmax = Math.max(...v);
+    const vmin = Math.min(...v);
 
     if (p.fixed) {
       lo = p.fixed[0];
@@ -264,17 +267,20 @@ export function HourlyWeatherModal({
 
     let note = "";
     if (key === "at") {
+      // Largest gap from air temperature in either direction; under 1°C reads as "similar".
       let best = 0;
       let bi = 0;
       v.forEach((val, i) => {
         const d = val - D.temp[i];
-        if (d > best) {
+        if (Math.abs(d) > Math.abs(best)) {
           best = d;
           bi = i;
         }
       });
-      if (best > 0) {
+      if (best >= 1) {
         note = fill(hd.noteFeelsWarmer, { value: fmt(best, 1), time: H[bi] });
+      } else if (best <= -1) {
+        note = fill(hd.noteFeelsColder, { value: fmt(-best, 1), time: H[bi] });
       } else {
         note = hd.noteFeelsSimilar;
       }
@@ -332,9 +338,20 @@ export function HourlyWeatherModal({
       empty = hd[p.zero ?? "zeroDefault"];
     }
 
+    const valueText = (i: number) => {
+      const txt = withUnit(fmt(v[i], p.dec), p, unitLabel);
+      return key === "uv" ? `${txt} · ${hd[uvCat(v[i]).name]}` : txt;
+    };
+    const compareText = (i: number) =>
+      cmp ? withUnit(fmt(cmp[i], PARAMS[p.compare!].dec), PARAMS[p.compare!], unitLabel) : "";
+    const pointY = (i: number) => (p.kind === "line" ? Y(v[i]) : Math.min(Y(v[i]), bot - 2));
+
     return {
       name: hd[p.name],
       color,
+      valueText,
+      compareText,
+      pointY,
       grid,
       line,
       area,
@@ -353,6 +370,8 @@ export function HourlyWeatherModal({
   };
 
   const chart = selected ? buildChart(selected) : null;
+  const hover = picked && picked.key === selected ? picked.i : null;
+  const setHover = (i: number | null) => setPicked(i === null || !selected ? null : { key: selected, i });
   const cols = expanded ? "176px repeat(24, 64px)" : "repeat(24, 64px)";
 
   return (
@@ -521,7 +540,7 @@ export function HourlyWeatherModal({
                   key={i}
                   className="flex items-center justify-center text-[13px] text-blue-600 dark:text-blue-400 font-medium border-l border-gray-100 dark:border-gray-800"
                 >
-                  {v}%
+                  {v}
                 </div>
               ))}
             </div>
@@ -552,7 +571,7 @@ export function HourlyWeatherModal({
                   key={i}
                   className="flex items-center justify-center text-[13px] text-gray-600 dark:text-gray-400 border-l border-gray-100 dark:border-gray-800"
                 >
-                  {fmt(v, 1)}{t.dashboard.unitMm}
+                  {fmt(v, 1)}
                 </div>
               ))}
             </div>
@@ -583,7 +602,7 @@ export function HourlyWeatherModal({
                   key={i}
                   className="flex items-center justify-center text-[13px] text-gray-600 dark:text-gray-400 border-l border-gray-100 dark:border-gray-800"
                 >
-                  {Math.round(v)}{t.dashboard.unitKmh}
+                  {Math.round(v)}
                 </div>
               ))}
             </div>
@@ -622,19 +641,19 @@ export function HourlyWeatherModal({
                         if (k === "at") {
                           cellContent = (
                             <span className="text-[14px] font-medium text-gray-900 dark:text-gray-100">
-                              {Math.round(v)}°C
+                              {Math.round(v)}
                             </span>
                           );
                         } else if (k === "rh" || k === "cc") {
                           cellContent = (
                             <span className="text-[13px] text-gray-600 dark:text-gray-400">
-                              {Math.round(v)}%
+                              {Math.round(v)}
                             </span>
                           );
                         } else if (k === "wg") {
                           cellContent = (
                             <span className="text-[13px] text-gray-600 dark:text-gray-400">
-                              {Math.round(v)}{t.dashboard.unitKmh}
+                              {Math.round(v)}
                             </span>
                           );
                         } else if (k === "et") {
@@ -739,7 +758,7 @@ export function HourlyWeatherModal({
                 </div>
 
                 {/* Right SVG Chart */}
-                <div className="overflow-hidden">
+                <div className="relative overflow-hidden" onMouseLeave={() => setHover(null)}>
                   <svg
                     width="1536"
                     height="214"
@@ -878,6 +897,31 @@ export function HourlyWeatherModal({
                       </text>
                     )}
 
+                    {/* Hover / tap crosshair */}
+                    {hover !== null && hover < n && (
+                      <g pointerEvents="none">
+                        <line
+                          x1={32 + 64 * hover}
+                          x2={32 + 64 * hover}
+                          y1="22"
+                          y2="172"
+                          className="stroke-gray-400 dark:stroke-gray-500"
+                          strokeWidth="1"
+                          strokeDasharray="3 3"
+                        />
+                        {!chart.empty && (
+                          <circle
+                            cx={32 + 64 * hover}
+                            cy={chart.pointY(hover)}
+                            r="5.5"
+                            fill={chart.color}
+                            stroke="#FFFFFF"
+                            strokeWidth="2"
+                          />
+                        )}
+                      </g>
+                    )}
+
                     {/* Bottom hour labels */}
                     {H.map((lbl, idx) => (
                       <text
@@ -891,7 +935,52 @@ export function HourlyWeatherModal({
                         {lbl}
                       </text>
                     ))}
+
+                    {/* Hit areas: one column per hour (hover on desktop, tap on touch) */}
+                    {H.map((_, idx) => (
+                      <rect
+                        key={`hit-${idx}`}
+                        x={idx * 64}
+                        y="0"
+                        width="64"
+                        height="214"
+                        fill="transparent"
+                        className="cursor-crosshair"
+                        onMouseEnter={() => setHover(idx)}
+                        onClick={() => setHover(idx)}
+                      />
+                    ))}
                   </svg>
+
+                  {/* Tooltip for the picked hour */}
+                  {hover !== null && hover < n && (
+                    <div
+                      className="pointer-events-none absolute top-2 z-20 min-w-[120px] whitespace-nowrap rounded-lg border border-gray-200 dark:border-border bg-white/95 dark:bg-card/95 px-2.5 py-1.5 text-[12px] shadow-md"
+                      style={
+                        32 + 64 * hover > 1536 - 200
+                          ? { right: 1536 - (32 + 64 * hover) + 10 }
+                          : { left: 32 + 64 * hover + 10 }
+                      }
+                    >
+                      <div className="mb-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {H[hover]} · {isDayList[hover] ? hd.day : hd.night}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
+                        <span className="inline-block size-2 rounded-full" style={{ backgroundColor: chart.color }} />
+                        <span>{chart.name}</span>
+                        <span className="ml-auto pl-2 font-bold text-gray-900 dark:text-gray-100">
+                          {chart.valueText(hover)}
+                        </span>
+                      </div>
+                      {chart.hasCompare && (
+                        <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
+                          <span className="inline-block w-2 border-t-2 border-dashed border-gray-400" />
+                          <span>{chart.compareName}</span>
+                          <span className="ml-auto pl-2 font-semibold">{chart.compareText(hover)}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -899,7 +988,12 @@ export function HourlyWeatherModal({
         </div>
 
         {/* BOTTOM TOGGLE BUTTON & FOOTER */}
-        <div className="flex flex-col items-center justify-center gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-border shrink-0">
+        <div className="flex flex-col-reverse sm:grid sm:grid-cols-[1fr_auto_1fr] items-center gap-2 mt-3 pt-3 border-t border-gray-200 dark:border-border shrink-0">
+          <span className="self-start sm:self-center justify-self-start text-left text-[11px] text-gray-500 dark:text-gray-400">
+            {expanded
+              ? hd.hintExpanded
+              : hd.hintCollapsed}
+          </span>
           <button
             type="button"
             onClick={() => {
@@ -918,11 +1012,7 @@ export function HourlyWeatherModal({
               }`}
             />
           </button>
-          <span className="text-[11px] text-gray-500 dark:text-gray-400">
-            {expanded
-              ? hd.hintExpanded
-              : hd.hintCollapsed}
-          </span>
+          <span className="hidden sm:block" />
         </div>
       </div>
     </div>

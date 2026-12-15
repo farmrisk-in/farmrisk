@@ -570,6 +570,8 @@ export const ta = {
     noteFeelsWarmer:
       "காற்றின் வெப்பநிலையை விட {{value}}°C வரை அதிக வெப்பமாக உணரப்படும் ({{time}})",
     noteFeelsSimilar: "காற்றின் வெப்பநிலையைப் போலவே உணரப்படும்",
+    noteFeelsColder:
+      "காற்றின் வெப்பநிலையை விட {{value}}°C வரை அதிக குளிராக உணரப்படும் ({{time}})",
     noteUvPeak: "உச்ச நிலை: {{category}} ({{value}}), {{time}} மணிக்கு",
     noteGustPeak:
       "அதிகபட்ச காற்று வீச்சு {{gust}} {{unit}}, தொடர்ச்சியான காற்று {{wind}} {{unit}}",

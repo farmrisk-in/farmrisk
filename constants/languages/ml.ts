@@ -555,6 +555,8 @@ export const ml = {
     noteFeelsWarmer:
       "വായുവിന്റെ താപനിലയേക്കാൾ {{value}}°C വരെ കൂടുതൽ ചൂട് അനുഭവപ്പെടും ({{time}})",
     noteFeelsSimilar: "വായുവിന്റെ താപനിലയ്ക്ക് സമാനമായി അനുഭവപ്പെടും",
+    noteFeelsColder:
+      "വായുവിന്റെ താപനിലയേക്കാൾ {{value}}°C വരെ കൂടുതൽ തണുപ്പ് അനുഭവപ്പെടും ({{time}})",
     noteUvPeak: "ഏറ്റവും ഉയർന്ന വിഭാഗം: {{category}} ({{value}}), {{time}}-ന്",
     noteGustPeak:
       "ഏറ്റവും ശക്തമായ ആഞ്ഞുവീശുന്ന കാറ്റ് {{gust}} {{unit}}; തുടർച്ചയായ കാറ്റ് {{wind}} {{unit}}",

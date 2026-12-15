@@ -567,6 +567,8 @@ export const as = {
     noteFeelsWarmer:
       "বায়ুৰ উষ্ণতাতকৈ {{value}}°C লৈকে বেছি গৰম অনুভৱ হ'ব ({{time}})",
     noteFeelsSimilar: "বায়ুৰ উষ্ণতাৰ দৰেই অনুভৱ হ'ব",
+    noteFeelsColder:
+      "বায়ুৰ উষ্ণতাতকৈ {{value}}°C লৈকে বেছি ঠাণ্ডা অনুভৱ হ'ব ({{time}})",
     noteUvPeak: "সৰ্বোচ্চ শ্ৰেণী: {{time}}ত {{category}} ({{value}})",
     noteGustPeak:
       "সৰ্বোচ্চ দমকা বতাহ {{gust}} {{unit}}, স্থায়ী বতাহ {{wind}} {{unit}}",

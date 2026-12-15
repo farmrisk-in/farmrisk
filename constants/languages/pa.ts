@@ -553,6 +553,8 @@ export const pa = {
     noteFeelsWarmer:
       "ਹਵਾ ਦੇ ਤਾਪਮਾਨ ਨਾਲੋਂ {{value}}°C ਤੱਕ ਵੱਧ ਗਰਮ ਮਹਿਸੂਸ ਹੋਵੇਗਾ ({{time}})",
     noteFeelsSimilar: "ਹਵਾ ਦੇ ਤਾਪਮਾਨ ਵਰਗਾ ਹੀ ਮਹਿਸੂਸ ਹੋਵੇਗਾ",
+    noteFeelsColder:
+      "ਹਵਾ ਦੇ ਤਾਪਮਾਨ ਨਾਲੋਂ {{value}}°C ਤੱਕ ਵੱਧ ਠੰਢਾ ਮਹਿਸੂਸ ਹੋਵੇਗਾ ({{time}})",
     noteUvPeak: "ਸਭ ਤੋਂ ਉੱਚਾ ਪੱਧਰ: {{category}} ({{value}}), {{time}} ਵਜੇ",
     noteGustPeak:
       "ਸਭ ਤੋਂ ਤੇਜ਼ ਬੁੱਲਾ {{gust}} {{unit}}, ਜਦਕਿ ਲਗਾਤਾਰ ਹਵਾ {{wind}} {{unit}}",

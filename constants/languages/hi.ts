@@ -561,6 +561,8 @@ export const hi = {
     noteFeelsWarmer:
       "हवा के तापमान से {{value}}°C तक ज़्यादा गर्म महसूस होगा ({{time}})",
     noteFeelsSimilar: "हवा के तापमान जैसा ही महसूस होगा",
+    noteFeelsColder:
+      "हवा के तापमान से {{value}}°C तक ज़्यादा ठंडा महसूस होगा ({{time}})",
     noteUvPeak: "सबसे ऊँचा स्तर: {{category}} ({{value}}), {{time}} पर",
     noteGustPeak:
       "सबसे तेज़ झोंका {{gust}} {{unit}}, जबकि लगातार हवा {{wind}} {{unit}}",
