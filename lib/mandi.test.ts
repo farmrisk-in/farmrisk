@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
+  distanceKm,
+  formatKm,
+  sortMarkets,
   buildCsv,
   buildReport,
   cleanRows,
@@ -237,5 +240,48 @@ describe("earnings & csv", () => {
     const [head, line] = csv.split("\n");
     expect(head.startsWith('"State"')).toBe(true);
     expect(line).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});
+
+describe("distance and ranking", () => {
+  const m = (name: string, modal: number, inDistrict: boolean, distanceKm: number | null) => ({
+    name,
+    modal,
+    inDistrict,
+    distanceKm,
+  });
+
+  test("haversine: Jaipur to Ajmer is about 120 km", () => {
+    const d = distanceKm([26.9124, 75.7873], [26.4499, 74.6399]);
+    expect(d).toBeGreaterThan(115);
+    expect(d).toBeLessThan(130);
+  });
+
+  test("formatKm never says 0", () => {
+    expect(formatKm(0.2)).toBe("1");
+    expect(formatKm(36.6)).toBe("37");
+    expect(formatKm(36.6, true)).toBe("≈37");
+  });
+
+  const list = [m("far-cheap", 1000, false, 80), m("near", 1500, false, 5), m("mine-no-loc", 1200, true, null), m("far-dear", 2500, false, 60)];
+
+  test("nearest: by distance, unknown locations last", () => {
+    expect(sortMarkets(list, "nearest").map((x) => x.name)).toEqual(["near", "far-dear", "far-cheap", "mine-no-loc"]);
+  });
+
+  test("nearest without any distance falls back to my district first, then price", () => {
+    const noLoc = list.map((x) => ({ ...x, distanceKm: null }));
+    expect(sortMarkets(noLoc, "nearest").map((x) => x.name)).toEqual(["mine-no-loc", "far-dear", "near", "far-cheap"]);
+  });
+
+  test("highest and lowest by modal price", () => {
+    expect(sortMarkets(list, "highest")[0].name).toBe("far-dear");
+    expect(sortMarkets(list, "lowest")[0].name).toBe("far-cheap");
+  });
+
+  test("does not mutate the input", () => {
+    const before = list.map((x) => x.name);
+    sortMarkets(list, "lowest");
+    expect(list.map((x) => x.name)).toEqual(before);
   });
 });

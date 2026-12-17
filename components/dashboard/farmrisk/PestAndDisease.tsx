@@ -3,7 +3,6 @@
 import React from "react";
 import { LoaderFive } from "@/components/ui/loader";
 import RiskChart, { riskColor } from "@/components/ui/riskChart";
-import { RiskBanner } from "@/components/ui/RiskBanner";
 import { usePestDisease } from "@/hooks/usePestDisease";
 import { useLanguage } from "@/hooks/useLanguage";
 import { type PestDiseaseCardResponse } from "@/lib/api/pestDisease";
@@ -260,7 +259,7 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
     error,
   } = usePestDisease(selectedCrop.id, language);
 
-  const title = t.dashboard.hazardPest;
+  const title = t.dashboard.pestDiseaseRiskTitle;
 
   // While fetching for a different crop, language or location the previous
   // card would otherwise linger via keepPreviousData (e.g. still in English
@@ -314,8 +313,8 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
           (sources.length > 0 ? (
             <Dialog>
               <DialogTrigger asChild>
-                <button className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground hover:text-emerald-500 active:scale-95 transition-all uppercase cursor-pointer py-0.5 px-1.5 rounded hover:bg-emerald-500/10">
-                  <BookOpen className="size-3" />
+                <button className="ml-auto flex items-center gap-1.5 text-xs font-semibold normal-case tracking-normal text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 transition-all cursor-pointer py-1 px-3 rounded-full">
+                  <BookOpen className="size-3.5" />
                   {t.dashboard.sources}
                 </button>
               </DialogTrigger>
@@ -349,24 +348,15 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
               </DialogContent>
             </Dialog>
           ) : (
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground/40 uppercase select-none py-0.5 px-1.5">
+            <span className="ml-auto flex items-center gap-1 text-[10px] font-semibold text-muted-foreground/40 uppercase select-none py-0.5 px-1.5">
               <BookOpen className="size-3 opacity-40" />
               {t.dashboard.noSources}
             </span>
           ))}
       </div>
 
-      {!error && band && (
-        <RiskBanner
-          label={t.dashboard.riskLevel}
-          band={gaugeBand ?? band}
-          score={score}
-          color={color}
-        />
-      )}
-
-      {/* Body — content-driven height. No flex-1 filler: the card grows with
-          the summary and actions, never leaving a forced empty area. */}
+      {/* Body — gauge beside the summary, then the actions. Content-driven
+          height: no filler, so the card never leaves an empty area. */}
       <div className="flex flex-col">
         {error ? (
           <p className="text-[12px] text-muted-foreground leading-relaxed">
@@ -374,26 +364,27 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
           </p>
         ) : (
           <>
-            <div className="w-full flex justify-center pb-4">
-              <RiskChart
-                icon={<Bug />}
-                title={title}
-                score={score}
-                band={gaugeBand}
-                color={color}
-                reasons={card?.driver ? [card.driver] : undefined}
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 pt-2 pb-4">
+              <div className="shrink-0 sm:w-36 flex justify-center">
+                <RiskChart
+                  large
+                  icon={<Bug />}
+                  title={t.dashboard.hazardPest}
+                  score={score}
+                  band={gaugeBand}
+                  color={color}
+                  reasons={card?.driver ? [card.driver] : undefined}
+                />
+              </div>
+              {card?.summary && (
+                <p
+                  className="text-sm sm:text-[15px] text-foreground/90 font-medium leading-relaxed sm:border-l-2 sm:pl-5 border-t-2 sm:border-t-0 pt-3 sm:pt-0"
+                  style={{ borderColor: color }}
+                >
+                  {highlightSummary(card.summary, summaryTerms)}
+                </p>
+              )}
             </div>
-
-            {/* One summary paragraph — key terms highlighted, advisory-sized */}
-            {card?.summary && (
-              <p
-                className="text-[13px] sm:text-sm text-foreground/90 font-medium leading-relaxed border-l-2 pl-2 pb-4"
-                style={{ borderColor: color }}
-              >
-                {highlightSummary(card.summary, summaryTerms)}
-              </p>
-            )}
 
             {/* Action rows — natural flow, gap-driven spacing, with a subtle
                 divider between actions (never after the final one). */}
@@ -402,23 +393,19 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
                 {actions.map((a, i) => {
                   const Icon = actionIcon(a.title);
                   return (
-                    <li key={i} className="flex items-start gap-2.5 py-2.5">
+                    <li key={i} className="flex items-start gap-3.5 py-3">
                       <span
-                        className="mt-0.5 w-7 h-7 rounded-md shrink-0 flex items-center justify-center border"
-                        style={{
-                          color,
-                          borderColor: `${color}35`,
-                          background: `${color}10`,
-                        }}
+                        className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center"
+                        style={{ color, background: `${color}14` }}
                       >
-                        <Icon className="size-4" />
+                        <Icon className="size-4.5" />
                       </span>
                       <div className="min-w-0">
-                        <span className="text-[13px] font-semibold text-foreground/95 leading-snug block">
+                        <span className="text-sm font-semibold text-foreground/95 leading-snug block">
                           {a.title}
                         </span>
                         {a.detail && (
-                          <span className="text-xs text-muted-foreground leading-snug block">
+                          <span className="mt-0.5 text-[13px] text-muted-foreground leading-snug block">
                             {highlightSummary(a.detail, summaryTerms)}
                           </span>
                         )}

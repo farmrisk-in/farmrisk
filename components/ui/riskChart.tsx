@@ -20,6 +20,8 @@ interface RiskChartProps {
   color?: string;
   reasons?: string[];
   major_factor?: string;
+  /** Larger gauge with a bigger label and chip (Weather Risk card on wide screens). */
+  large?: boolean;
 }
 
 export default function RiskChart({
@@ -30,6 +32,7 @@ export default function RiskChart({
   color: customColor,
   reasons,
   major_factor,
+  large = false,
 }: RiskChartProps) {
   const [hovered, setHovered] = useState(false);
   const gaugeRef = useRef<HTMLDivElement>(null);
@@ -124,7 +127,7 @@ export default function RiskChart({
   return (
     <div
       ref={gaugeRef}
-      className="relative flex flex-col items-center select-none w-full max-w-25 sm:max-w-27.5 mx-auto group"
+      className={`relative flex flex-col items-center select-none w-full mx-auto group ${large ? "max-w-25 sm:max-w-32" : "max-w-25 sm:max-w-27.5"}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -171,8 +174,9 @@ export default function RiskChart({
                 style?: React.CSSProperties;
               }>,
               {
-                className:
-                  "w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300",
+                className: large
+                  ? "w-5 h-5 sm:w-7 sm:h-7 transition-colors duration-300"
+                  : "w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300",
                 style: { color },
               },
             )}
@@ -181,11 +185,13 @@ export default function RiskChart({
 
       {/* Label and Band */}
       <div className="mt-1 flex flex-col items-center text-center min-w-0 w-full px-0.5">
-        <span className="text-[11px] sm:text-xs font-semibold text-foreground leading-tight truncate w-full">
+        <span
+          className={`font-semibold text-foreground leading-tight truncate w-full ${large ? "text-xs sm:text-[15px] mt-1" : "text-[11px] sm:text-xs"}`}
+        >
           {title}
         </span>
         <span
-          className="text-[9px] sm:text-[10px] font-bold tracking-wide mt-0.5 px-1.5 py-0.5 rounded-full"
+          className={`font-semibold tracking-wide rounded-full ${large ? "text-[10px] sm:text-xs mt-1.5 px-2.5 py-1" : "text-[9px] sm:text-[10px] font-bold mt-0.5 px-1.5 py-0.5"}`}
           style={{ color, backgroundColor: `${color}18` }}
         >
           {band}

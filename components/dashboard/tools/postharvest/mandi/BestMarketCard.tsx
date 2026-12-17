@@ -34,7 +34,7 @@ export function BestMarketCard({ t, report, unit, place, qty, onQty }: Props) {
 
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="text-2xl font-bold leading-tight">{best.market}</div>
+          <div className="text-2xl font-bold leading-tight">{best.label ?? best.market}</div>
           <div className="mt-0.5 text-sm text-emerald-100/90">{best.district}</div>
         </div>
         <div className="text-right">
@@ -52,7 +52,7 @@ export function BestMarketCard({ t, report, unit, place, qty, onQty }: Props) {
       {elsewhere && (
         <p className="rounded-xl bg-white/10 px-3 py-2.5 text-sm leading-snug">
           {fill(t.betterElsewhere, {
-            market: elsewhere.market.market,
+            market: elsewhere.market.label ?? elsewhere.market.market,
             district: elsewhere.market.district,
             extra: priceIn(unit, elsewhere.extra),
             unit: unitShort(t, unit),
@@ -77,7 +77,7 @@ export function BestMarketCard({ t, report, unit, place, qty, onQty }: Props) {
         <div className="mt-3" aria-live="polite">
           {amount > 0 ? (
             <>
-              <div className="text-sm text-emerald-100/90">{fill(t.earnAt, { market: best.market })}</div>
+              <div className="text-sm text-emerald-100/90">{fill(t.earnAt, { market: best.label ?? best.market })}</div>
               <div className="text-3xl font-bold tabular-nums">₹{inr(earn.atModal)}</div>
               <div className="mt-1 text-sm text-emerald-50/90 tabular-nums">
                 {t.earnAtMin} ₹{inr(earn.atMin)} · {t.earnAtMax} ₹{inr(earn.atMax)}

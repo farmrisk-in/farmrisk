@@ -171,24 +171,24 @@ export function Hero({ userCount, suffix }: HeroProps) {
                     },
                     item: transitionVariants.item,
                   }}
-                  className="w-full lg:w-[155%] xl:w-[140%]"
+                  className="w-full lg:w-[140%] xl:w-[125%]"
                 >
                   <Link className="cursor-pointer" href={user ? "/dashboard" : "/auth/login"}>
                     <div className="rounded-2xl rounded-b-none lg:rounded-b-2xl border-border bg-background p-2 shadow-2xl ring-1">
                       <Image
-                        src="/dashboard-light.webp"
+                        src="/dashboard-light-20261217.webp"
                         alt={t.landing.dashboardPreviewAlt}
                         width={2000}
-                        height={1460}
+                        height={1238}
                         priority
                         className="block dark:hidden w-full h-auto rounded-xl"
                       />
 
                       <Image
-                        src="/dashboard-dark.webp"
+                        src="/dashboard-dark-20261217.webp"
                         alt={t.landing.dashboardPreviewAlt}
                         width={2000}
-                        height={1460}
+                        height={1238}
                         priority
                         className="hidden dark:block w-full h-auto rounded-xl"
                       />
