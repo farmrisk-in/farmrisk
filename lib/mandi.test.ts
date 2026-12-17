@@ -260,6 +260,7 @@ describe("distance and ranking", () => {
   test("formatKm never says 0", () => {
     expect(formatKm(0.2)).toBe("1");
     expect(formatKm(36.6)).toBe("37");
+    expect(formatKm(36.6, true)).toBe("≈37");
   });
 
   const list = [m("far-cheap", 1000, false, 80), m("near", 1500, false, 5), m("mine-no-loc", 1200, true, null), m("far-dear", 2500, false, 60)];

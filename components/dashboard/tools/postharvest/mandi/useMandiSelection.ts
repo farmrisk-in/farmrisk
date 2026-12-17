@@ -78,11 +78,12 @@ export function useMandiSelection() {
     if (!base) return null;
     const here = lat != null && lng != null ? ([lat, lng] as const) : null;
     const decorate = <T extends MandiReport["markets"][number]>(m: T): T => {
-      const at = locations?.get(marketLocationKey(state, m.district, m.market));
+      const spot = locations?.get(marketLocationKey(state, m.district, m.market));
       return {
         ...m,
         label: names?.[m.market] || m.market,
-        distanceKm: here && at ? distanceKm(here, at) : null,
+        distanceKm: here && spot ? distanceKm(here, spot.at) : null,
+        distanceApprox: spot?.approx ?? false,
       };
     };
     return {

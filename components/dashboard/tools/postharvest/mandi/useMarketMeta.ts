@@ -12,6 +12,12 @@ import type { LatLon } from "@/lib/mandi";
  * Both rarely change, so they are fetched once and kept for the session.
  */
 
+/** Where a market is; `approx` when only its district centre is known. */
+export interface MarketSpot {
+  at: LatLon;
+  approx: boolean;
+}
+
 interface LocationFile {
   markets: Record<string, [number, number, string]>;
 }
@@ -28,9 +34,11 @@ export function useMarketLocations() {
     queryFn: () => getJson<LocationFile>("/data/market-locations.json"),
     staleTime: Infinity,
     gcTime: Infinity,
-    select: (file): Map<string, LatLon> => {
-      const map = new Map<string, LatLon>();
-      for (const [key, v] of Object.entries(file?.markets ?? {})) map.set(key, [v[0], v[1]]);
+    select: (file): Map<string, MarketSpot> => {
+      const map = new Map<string, MarketSpot>();
+      for (const [key, v] of Object.entries(file?.markets ?? {})) {
+        map.set(key, { at: [v[0], v[1]], approx: v[2] === "district" });
+      }
       return map;
     },
   });

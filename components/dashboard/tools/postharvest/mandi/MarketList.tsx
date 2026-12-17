@@ -71,7 +71,7 @@ export function MarketList({
               <div className="text-base font-semibold text-foreground">{m.label ?? m.market}</div>
               <div className="mt-0.5 text-sm text-muted-foreground">
                 {m.district}
-                {m.distanceKm != null && <> · {fill(t.distanceAway, { km: formatKm(m.distanceKm) })}</>}
+                {m.distanceKm != null && <> · {fill(t.distanceAway, { km: formatKm(m.distanceKm, m.distanceApprox) })}</>}
                 {!m.isLatest && <> · {fill(t.reportedOn, { date: shortDate(m.date, dates) })}</>}
               </div>
               {m.tags.length > 0 && (

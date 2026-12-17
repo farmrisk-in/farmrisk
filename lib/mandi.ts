@@ -253,6 +253,8 @@ export interface MarketPrice {
   label?: string;
   /** Straight-line km from the farmer's location (set by the screen; null if unknown). */
   distanceKm?: number | null;
+  /** True when the market itself was not geocoded and its district centre stands in. */
+  distanceApprox?: boolean;
 }
 
 export interface DayChange {
@@ -640,9 +642,9 @@ export function distanceKm(a: LatLon, b: LatLon): number {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-/** "4 km", "37 km", "120 km": whole km, never "0 km". */
-export function formatKm(km: number): string {
-  return String(Math.max(1, Math.round(km)));
+/** "4", "37", "120": whole km, never "0"; "≈37" when the distance is approximate. */
+export function formatKm(km: number, approx = false): string {
+  return (approx ? "≈" : "") + String(Math.max(1, Math.round(km)));
 }
 
 type Rankable = Pick<MarketPrice, "modal" | "inDistrict" | "distanceKm">;
