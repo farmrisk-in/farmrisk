@@ -15,7 +15,6 @@ import {
   Gauge,
 } from "lucide-react";
 import { useLocationContext } from "@/providers/LocationProvider";
-import { RiskBanner } from "@/components/ui/RiskBanner";
 import { useLanguage } from "@/hooks/useLanguage";
 
 // Human-readable labels and Lucide icons for each hazard key — labels are resolved via t at render time
@@ -65,7 +64,9 @@ export default function Risk() {
   if (!location) {
     return (
       <div className="w-full bg-card border border-border rounded-xl p-3.5 shadow-sm min-h-[70px] flex items-center justify-center">
-        <span className="text-xs text-muted-foreground font-medium">{t.dashboard.noLocationSelected}</span>
+        <span className="text-xs text-muted-foreground font-medium">
+          {t.dashboard.noLocationSelected}
+        </span>
       </div>
     );
   }
@@ -84,114 +85,159 @@ export default function Risk() {
   }
 
   const overall = data.overall;
+  const overallColor = overall ? riskColor(overall.score) : "#718096";
+  const overallBand = overall
+    ? overall.score >= 80
+      ? t.dashboard.hazardBandExtreme
+      : overall.score >= 60
+        ? t.dashboard.hazardBandHigh
+        : overall.score >= 40
+          ? t.dashboard.hazardBandModerate
+          : overall.score >= 20
+            ? t.dashboard.hazardBandLow
+            : t.dashboard.hazardBandNoRisk
+    : "";
 
   return (
-    <div className="w-full sm:p-4 shadow-sm bg-card border border-border rounded-xl p-5 pb-2 select-none">
+    <div className="w-full shadow-sm bg-card border border-border rounded-xl p-4 sm:p-5 select-none">
       {/* Header row */}
-      <div className="flex items-center gap-2 text-foreground text-xs font-bold uppercase border-b border-border tracking-wider mb-2 pb-2">
+      <div className="flex items-center gap-2 text-foreground text-xs font-bold uppercase border-b border-border tracking-wider mb-4 pb-2.5">
         <Gauge className="size-4.5" />
         {t.dashboard.agricultureRisk}
       </div>
-      {overall && (
-        <RiskBanner
-          label={`${t.dashboard.overall} ${t.dashboard.riskLevel}`}
-          band={
-            overall.score >= 80
-              ? t.dashboard.hazardBandExtreme
-              : overall.score >= 60
-                ? t.dashboard.hazardBandHigh
-                : overall.score >= 40
-                  ? t.dashboard.hazardBandModerate
-                  : overall.score >= 20
-                    ? t.dashboard.hazardBandLow
-                    : t.dashboard.hazardBandNoRisk
-          }
-          score={overall.score}
-          color={riskColor(overall.score)}
+
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-0 lg:items-stretch">
+        {/* Overall: soft tint instead of a solid colour banner */}
+        {overall && (
+          <div
+            className="rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 lg:w-[38%] lg:shrink-0 lg:mr-2"
+            style={{ backgroundColor: `${overallColor}14` }}
+          >
+            <div className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-foreground/75">
+              {t.dashboard.overall} {t.dashboard.riskLevel}
+            </div>
+            <div className="mt-2 flex items-center gap-4">
+              <OverallGauge score={overall.score} color={overallColor} />
+              <div
+                className="self-stretch w-px shrink-0"
+                style={{ backgroundColor: `${overallColor}66` }}
+              />
+              <div className="min-w-0">
+                <div
+                  className="text-2xl sm:text-3xl font-bold leading-tight"
+                  style={{ color: overallColor }}
+                >
+                  {overallBand}
+                </div>
+                {overall.summary && (
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground leading-snug">
+                    {overall.summary}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Individual hazards: 3 + 2 on phones, one row with dividers from lg */}
+        <div className="grid grid-cols-3 lg:grid-cols-5 gap-y-4 lg:gap-0 flex-1 lg:divide-x divide-border items-center">
+          {HAZARD_KEYS.map((key) => {
+            const hazard = data[key as keyof typeof data] as
+              | {
+                  score: number;
+                  band: string;
+                  major_factor: string;
+                  reasons: string[];
+                }
+              | undefined;
+
+            if (!hazard) return null;
+
+            const icon = HAZARD_ICONS[key];
+            const label =
+              key === "heavy_rain"
+                ? t.dashboard.hazardHeavyRain
+                : key === "heat_stress"
+                  ? t.dashboard.hazardHeatStress
+                  : key === "lightning"
+                    ? t.dashboard.hazardLightning
+                    : key === "wind"
+                      ? t.dashboard.hazardWind
+                      : key === "frost"
+                        ? t.dashboard.hazardFrost
+                        : key;
+
+            let customBand: string | undefined;
+            let customColor: string | undefined;
+
+            if (key === "lightning") {
+              const rawCat = hazard.band;
+              if (rawCat === "Severe") {
+                customBand = t.dashboard.riskSevere;
+                customColor = "#FF040E";
+              } else if (rawCat === "High") {
+                customBand = t.dashboard.riskHigh;
+                customColor = "#FF4116";
+              } else if (rawCat === "Moderate") {
+                customBand = t.dashboard.riskModerate;
+                customColor = "#FF9C04";
+              } else if (rawCat === "Low") {
+                customBand = t.dashboard.riskLow;
+                customColor = "#006045";
+              } else {
+                customBand = t.dashboard.hazardBandNoRisk;
+                customColor = "#718096";
+              }
+            }
+
+            return (
+              <div
+                key={key}
+                className="flex justify-center px-1 lg:px-2 lg:py-1"
+              >
+                <RiskChart
+                  large
+                  icon={icon}
+                  title={label}
+                  score={hazard.score}
+                  band={customBand}
+                  color={customColor}
+                  major_factor={hazard.major_factor}
+                  reasons={hazard.reasons}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Large overall gauge: semi-circle track with the score arc. */
+function OverallGauge({ score, color }: { score: number; color: string }) {
+  const clamped = Math.max(0, Math.min(100, score ?? 0));
+  const rad = ((180 + (clamped / 100) * 180) * Math.PI) / 180;
+  const endX = (50 + 36 * Math.cos(rad)).toFixed(2);
+  const endY = (50 + 36 * Math.sin(rad)).toFixed(2);
+  return (
+    <svg viewBox="0 0 100 56" className="w-24 sm:w-32 shrink-0" aria-hidden>
+      <path
+        d="M 14 50 A 36 36 0 0 1 86 50"
+        fill="none"
+        stroke={`${color}33`}
+        strokeWidth="9"
+        strokeLinecap="round"
+      />
+      {clamped > 0 && (
+        <path
+          d={`M 14 50 A 36 36 0 0 1 ${endX} ${endY}`}
+          fill="none"
+          stroke={color}
+          strokeWidth="9"
+          strokeLinecap="round"
         />
       )}
-      {/* Grid:
-          - Mobile (< 640px): 2x3 (grid-cols-3)
-          - Tablet and up (>= 640px): 1x6 (sm:grid-cols-6)
-      */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 w-full justify-items-center items-center my-auto">
-        {overall && (
-          <RiskChart
-            icon={<Gauge />}
-            title={t.dashboard.overall}
-            score={overall.score}
-            reasons={[overall.summary]}
-          />
-        )}
-        {HAZARD_KEYS.map((key) => {
-          const hazard = data[key as keyof typeof data] as
-            | {
-                score: number;
-                band: string;
-                major_factor: string;
-                reasons: string[];
-              }
-            | undefined;
-
-          if (!hazard) return null;
-
-          const icon = HAZARD_ICONS[key];
-          const label = key === "heavy_rain"
-            ? t.dashboard.hazardHeavyRain
-            : key === "heat_stress"
-            ? t.dashboard.hazardHeatStress
-            : key === "lightning"
-            ? t.dashboard.hazardLightning
-            : key === "wind"
-            ? t.dashboard.hazardWind
-            : key === "frost"
-            ? t.dashboard.hazardFrost
-            : key;
-
-          let customBand: string | undefined;
-          let customColor: string | undefined;
-
-          if (key === "lightning") {
-            const rawCat = hazard.band;
-            if (rawCat === "Severe") {
-              customBand = t.dashboard.riskSevere;
-              customColor = "#FF040E";
-            } else if (rawCat === "High") {
-              customBand = t.dashboard.riskHigh;
-              customColor = "#FF4116";
-            } else if (rawCat === "Moderate") {
-              customBand = t.dashboard.riskModerate;
-              customColor = "#FF9C04";
-            } else if (rawCat === "Low") {
-              customBand = t.dashboard.riskLow;
-              customColor = "#006045";
-            } else {
-              customBand = t.dashboard.hazardBandNoRisk;
-              customColor = "#718096";
-            }
-          }
-
-          return (
-            <RiskChart
-              key={key}
-              icon={icon}
-              title={label}
-              score={hazard.score}
-              band={customBand}
-              color={customColor}
-              major_factor={hazard.major_factor}
-              reasons={hazard.reasons}
-            />
-          );
-        })}
-      </div>
-
-      {/* Overall summary sentence at bottom */}
-      {/*{overall?.summary && (
-        <p className="mt-3 text-[10px] sm:text-xs text-muted-foreground leading-relaxed border-t border-border/50 pt-2.5">
-          {overall.summary}
-        </p>
-      )}*/}
-    </div>
+    </svg>
   );
 }

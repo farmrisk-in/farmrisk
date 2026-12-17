@@ -249,6 +249,10 @@ export interface MarketPrice {
   /** Far above / below the other markets: probably a different variety or quality. */
   outlier: "high" | "low" | null;
   tags: MarketTag[];
+  /** Name in the farmer's language (set by the screen; falls back to `market`). */
+  label?: string;
+  /** Straight-line km from the farmer's location (set by the screen; null if unknown). */
+  distanceKm?: number | null;
 }
 
 export interface DayChange {
@@ -612,4 +616,56 @@ export function buildCsv(rows: MandiRow[]): string {
 export function csvFileName(state: string, commodity: string, date: string): string {
   const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return `mandi-${slug(state)}-${slug(commodity)}-${date}.csv`;
+}
+
+// ---------------------------------------------------------------------------
+// Distance and ranking
+// ---------------------------------------------------------------------------
+
+export type LatLon = readonly [number, number];
+export type MarketSort = "nearest" | "highest" | "lowest";
+
+/** Key into market_locations.json: "State|District|Market". */
+export function marketLocationKey(state: string, district: string, market: string): string {
+  return `${state}|${district}|${market}`;
+}
+
+/** Great-circle distance in km (haversine). */
+export function distanceKm(a: LatLon, b: LatLon): number {
+  const rad = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * rad;
+  const dLon = (b[1] - a[1]) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** "4 km", "37 km", "120 km": whole km, never "0 km". */
+export function formatKm(km: number): string {
+  return String(Math.max(1, Math.round(km)));
+}
+
+type Rankable = Pick<MarketPrice, "modal" | "inDistrict" | "distanceKm">;
+
+/**
+ * Order markets for the list.
+ * - nearest: by distance; markets without a location go last. When no market
+ *   has a distance (no location yet), it falls back to "my district first".
+ *   Ties keep the better price first.
+ * - highest / lowest: by modal price.
+ */
+export function sortMarkets<T extends Rankable>(markets: T[], sort: MarketSort): T[] {
+  const list = [...markets];
+  if (sort === "highest") return list.sort((a, b) => b.modal - a.modal);
+  if (sort === "lowest") return list.sort((a, b) => a.modal - b.modal);
+  const anyDistance = list.some((m) => m.distanceKm != null);
+  return list.sort((a, b) => {
+    if (anyDistance) {
+      const da = a.distanceKm ?? Number.POSITIVE_INFINITY;
+      const db = b.distanceKm ?? Number.POSITIVE_INFINITY;
+      if (da !== db) return da - db;
+    }
+    if (a.inDistrict !== b.inDistrict) return Number(b.inDistrict) - Number(a.inDistrict);
+    return b.modal - a.modal;
+  });
 }

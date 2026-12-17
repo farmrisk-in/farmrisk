@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/formatDate";
-import { STATES, type PriceUnit } from "@/lib/mandi";
+import type { PriceUnit } from "@/lib/mandi";
 import { BestMarketCard } from "./mandi/BestMarketCard";
 import { FullReport } from "./mandi/FullReport";
 import { MarketList } from "./mandi/MarketList";
@@ -106,7 +106,6 @@ export function MandiPrice() {
           dates={dates}
           report={report}
           unit={unit}
-          hasDistrict={report.scope === "district"}
         />
         <FullReport
           key={`full|${sel.state}|${report.commodity}`}
@@ -153,7 +152,8 @@ export function MandiPrice() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* State and district follow the location in the search bar; only the crop is picked here. */}
+      <div className="grid grid-cols-1 gap-3 sm:max-w-sm">
         <Field label={t.crop}>
           {(id) => (
             <select
@@ -167,36 +167,6 @@ export function MandiPrice() {
               {sel.commodities.map((c) => (
                 <option key={c.name} value={c.name}>
                   {c.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label={t.state}>
-          {(id) => (
-            <select id={id} className={SELECT_CLASS} value={sel.state} onChange={(e) => sel.chooseState(e.target.value)}>
-              {!sel.state && <option value="">{t.chooseState}</option>}
-              {STATES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label={t.district}>
-          {(id) => (
-            <select
-              id={id}
-              className={SELECT_CLASS}
-              value={sel.district}
-              disabled={!sel.districts.length}
-              onChange={(e) => sel.chooseDistrict(e.target.value)}
-            >
-              <option value="">{fill(t.allDistricts, { state: sel.state })}</option>
-              {sel.districts.map((d) => (
-                <option key={d} value={d}>
-                  {d}
                 </option>
               ))}
             </select>

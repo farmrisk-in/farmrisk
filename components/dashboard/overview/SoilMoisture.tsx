@@ -71,7 +71,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 // --- CONFIGURABLE: number of data points visible at once ---
-const VISIBLE_POINTS = 25;
+// Squeezed so ~2 weeks of history, today and the forecast fit in one view.
+const VISIBLE_POINTS = 31;
+// When the chart opens, today sits this many points from the left edge.
+const DAYS_BEFORE_TODAY = 12;
+
+const localDateKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 interface CustomDotProps {
   cx?: number;
@@ -404,12 +410,21 @@ export default function SoilMoisture({
   const totalPoints = chartData.length;
   const maxOffset = Math.max(0, totalPoints - VISIBLE_POINTS);
 
-  // Default: scroll to end so "today" / forecast is visible
+  // Index of today in the full series: the matching date, else the first forecast day.
+  const todayIdx = useMemo(() => {
+    const key = localDateKey(new Date());
+    return chartData.findIndex(
+      (d) => String(d.date).slice(0, 10) === key || d.is_forecast === 1,
+    );
+  }, [chartData]);
+
+  // Default: open with today in view (a little history to its left, forecast to its right)
   const [scrollOffset, setScrollOffset] = useState<number | null>(null);
   const resolvedOffset = useMemo(() => {
     if (scrollOffset !== null) return scrollOffset;
-    return maxOffset;
-  }, [scrollOffset, maxOffset]);
+    if (todayIdx < 0) return maxOffset;
+    return Math.min(maxOffset, Math.max(0, todayIdx - DAYS_BEFORE_TODAY));
+  }, [scrollOffset, maxOffset, todayIdx]);
 
   const visibleData = useMemo(() => {
     if (totalPoints <= VISIBLE_POINTS) return chartData;
@@ -488,14 +503,10 @@ export default function SoilMoisture({
   }, []);
 
   const todayRecord = useMemo(() => {
-    if (!visibleData.length) return null;
-    const today = new Date();
-    const todayStr = today.toISOString().split("T")[0];
-    return (
-      visibleData.find((d) => d.date === todayStr || d.is_forecast === 1) ||
-      null
-    );
-  }, [visibleData]);
+    if (todayIdx < 0) return null;
+    const rec = chartData[todayIdx];
+    return visibleData.includes(rec) ? rec : null;
+  }, [chartData, todayIdx, visibleData]);
 
   const formatXAxis = (tickItem: string) => {
     return formatDate(tickItem, t.dates, "dayMonth");
@@ -660,6 +671,12 @@ export default function SoilMoisture({
                   strokeWidth={1.5}
                   className={isDark ? "stroke-white text-white" : ""}
                   style={{ stroke: "var(--muted-foreground)" }}
+                  label={{
+                    value: t.dashboard.today,
+                    position: "insideTopLeft",
+                    fill: "var(--muted-foreground)",
+                    fontSize: 11,
+                  }}
                 />
               )}
               {Object.keys(charts)

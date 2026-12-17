@@ -4,46 +4,57 @@ import { useCallback, useMemo, useState } from "react";
 import { useMandiData } from "@/hooks/useMandiData";
 import { useSelectedCrop } from "@/hooks/useSelectedCrop";
 import { useLocationContext } from "@/providers/LocationProvider";
+import { useLanguage } from "@/hooks/useLanguage";
+import { useMarketLocations, useMarketNames } from "./useMarketMeta";
 import {
   buildReport,
   convertQty,
   defaultUnitFor,
   detectDistrict,
   detectState,
+  distanceKm,
   formatQty,
   listCommodities,
   listDistricts,
+  marketLocationKey,
   matchCommodity,
   parseQty,
+  type MandiReport,
   type PriceUnit,
 } from "@/lib/mandi";
 
 /**
  * Everything the Mandi Price screen decides on the farmer's behalf.
  *
- * Nothing here is stored in an effect: state, crop and district start as
- * "auto" (taken from the saved location and selected crop) and only become
- * fixed once the farmer picks something, so there is no flash of a wrong
- * default and no effect chains to go stale.
+ * State and district are never picked here: they follow the location in the
+ * search bar (or the selected farm). The crop follows the selected crop until
+ * the farmer picks another one in this screen; changing the selected crop
+ * again takes over. Each market gets its name in the farmer's language and
+ * its distance from the farmer, for the Nearest / Highest / Lowest list.
  */
 export function useMandiSelection() {
   const { selectedCrop } = useSelectedCrop();
   const { location } = useLocationContext();
+  const { language } = useLanguage();
+  const { data: locations } = useMarketLocations();
+  const { data: names } = useMarketNames(language);
 
-  const [pickedState, setPickedState] = useState<string | null>(null);
-  const [pickedCommodity, setPickedCommodity] = useState<string | null>(null);
-  const [pickedDistrict, setPickedDistrict] = useState<string | null>(null);
+  // A pick only counts for the crop it was made under, so the dropdown stays
+  // in sync when the selected crop changes elsewhere.
+  const [picked, setPicked] = useState<{ cropId: string; name: string } | null>(null);
   const [pickedUnit, setPickedUnit] = useState<PriceUnit | null>(null);
   const [qtyText, setQtyText] = useState<string | null>(null);
 
   const locName = location?.name;
   const locDisplay = location?.displayName;
 
-  const state = pickedState ?? detectState(locDisplay, locName) ?? "";
+  const state = detectState(locDisplay, locName) ?? "";
   const { data: rows, loading, isFetching, error, refetch } = useMandiData(state);
 
   const commodities = useMemo(() => listCommodities(rows), [rows]);
   const commodity = useMemo(() => {
+    const pickedCommodity =
+      picked && picked.cropId === (selectedCrop?.id ?? "general") ? picked.name : null;
     if (pickedCommodity && commodities.some((c) => c.name === pickedCommodity)) {
       return pickedCommodity;
     }
@@ -52,26 +63,40 @@ export function useMandiSelection() {
         ? matchCommodity(commodities, selectedCrop.name, selectedCrop.id)
         : null;
     return fromCrop ?? commodities[0]?.name ?? "";
-  }, [pickedCommodity, commodities, selectedCrop]);
+  }, [picked, commodities, selectedCrop]);
 
   const districts = useMemo(() => listDistricts(rows, commodity), [rows, commodity]);
-  const district = useMemo(() => {
-    if (pickedDistrict !== null) return districts.includes(pickedDistrict) ? pickedDistrict : "";
-    return detectDistrict(districts, locDisplay, locName) ?? "";
-  }, [pickedDistrict, districts, locDisplay, locName]);
-
-  const report = useMemo(
-    () => (commodity ? buildReport(rows, { commodity, district }) : null),
-    [rows, commodity, district],
+  const district = useMemo(
+    () => detectDistrict(districts, locDisplay, locName) ?? "",
+    [districts, locDisplay, locName],
   );
+
+  const lat = location?.lat;
+  const lng = location?.lng;
+  const report = useMemo((): MandiReport | null => {
+    const base = commodity ? buildReport(rows, { commodity, district }) : null;
+    if (!base) return null;
+    const here = lat != null && lng != null ? ([lat, lng] as const) : null;
+    const decorate = <T extends MandiReport["markets"][number]>(m: T): T => {
+      const at = locations?.get(marketLocationKey(state, m.district, m.market));
+      return {
+        ...m,
+        label: names?.[m.market] || m.market,
+        distanceKm: here && at ? distanceKm(here, at) : null,
+      };
+    };
+    return {
+      ...base,
+      markets: base.markets.map(decorate),
+      best: base.best ? decorate(base.best) : null,
+      betterElsewhere: base.betterElsewhere
+        ? { ...base.betterElsewhere, market: decorate(base.betterElsewhere.market) }
+        : null,
+    };
+  }, [rows, commodity, district, state, lat, lng, locations, names]);
 
   const unit = pickedUnit ?? defaultUnitFor(state);
   const qty = qtyText ?? (unit === "20kg" ? "50" : "10");
-
-  const chooseState = useCallback((next: string) => {
-    setPickedState(next);
-    setPickedDistrict(null);
-  }, []);
 
   const chooseUnit = useCallback(
     (next: PriceUnit) => {
@@ -86,7 +111,6 @@ export function useMandiSelection() {
 
   return {
     state,
-    chooseState,
     rows,
     loading,
     isFetching,
@@ -94,10 +118,8 @@ export function useMandiSelection() {
     refetch,
     commodities,
     commodity,
-    chooseCommodity: setPickedCommodity,
-    districts,
+    chooseCommodity: (name: string) => setPicked({ cropId: selectedCrop?.id ?? "general", name }),
     district,
-    chooseDistrict: setPickedDistrict,
     report,
     unit,
     chooseUnit,

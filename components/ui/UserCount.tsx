@@ -3,7 +3,6 @@
 import * as React from "react";
 import { motion, useMotionValue, animate } from "framer-motion";
 import { Users } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -40,14 +39,6 @@ const AnimatedCounter: React.FC<CounterProps> = ({
   return <span className={className}>{formatNumber(displayValue)}</span>;
 };
 
-const avatarData = [
-  { name: "a", image: "/pic1.webp" },
-  { name: "b", image: "/pic2.webp" },
-  { name: "c", image: "/pic3.webp" },
-  { name: "d", image: "/pic4.webp" },
-  { name: "e", image: "/pic5.webp" },
-];
-
 interface UserBaseCounterProps {
   totalUsers?: number;
   append?: string;
@@ -67,53 +58,13 @@ export const UserBaseCounter: React.FC<UserBaseCounterProps> = ({
       transition={{ duration: 0.6 }}
       className={cn("text-left flex flex-col items-start", className)}
     >
-      <div className="relative flex flex-row flex-wrap items-center gap-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="flex justify-start"
-        >
-          <div className="flex -space-x-3">
-            {avatarData.map((avatar, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{
-                  duration: 0.5,
-                  delay: 0.3 + i * 0.1,
-                  type: "spring",
-                  stiffness: 100,
-                }}
-              >
-                <Avatar className="w-12 h-12 border-2 border-background ring-2 ring-green-500/20 hover:ring-green-500/40 transition-all hover:scale-110">
-                  <AvatarImage src={avatar.image} alt={avatar.name} />
-                  <AvatarFallback className="bg-linear-to-br from-green-400 to-emerald-600 text-white">
-                    {avatar.name[0]}
-                  </AvatarFallback>
-                </Avatar>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        <div className="relative group inline-block text-left">
-          <div className="relative bg-background backdrop-blur-lg border rounded-2xl px-5 py-4">
-            <div className="flex items-center gap-3">
-              <Users className="w-7 h-7" />
-              <div>
-                <div className="text-3xl font-bold text-foreground flex items-center justify-center gap-1">
-                  <AnimatedCounter value={totalUsers} duration={1.5} />
-                  <span className="text-green-600">{append}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {t.landing.activeUsers}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="flex items-center gap-3 md:gap-4 text-white">
+        <Users className="size-9 md:size-11 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="text-4xl md:text-5xl font-bold tracking-tight text-green-400">
+          <AnimatedCounter value={totalUsers} duration={1.5} />
+          {append}
+        </span>
+        <span className="text-2xl md:text-4xl font-medium">{t.landing.activeUsers}</span>
       </div>
     </motion.div>
   );
