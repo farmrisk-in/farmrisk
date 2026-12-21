@@ -11,6 +11,8 @@ export interface ReverseGeocodeResult {
   displayName: string;
   lat: number;
   lng: number;
+  state?: string;
+  district?: string;
 }
 
 export async function searchLocations(q: string): Promise<SearchResult[]> {

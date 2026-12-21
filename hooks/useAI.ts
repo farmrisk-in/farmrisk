@@ -61,6 +61,7 @@ export function useAI(cropId: string, language: string) {
     data: query.data?.advisory_summary,
     irrigationInsight: query.data?.irrigation_insight || null,
     sources: query.data?.sources || [],
+    knowledgeBase: query.data?.knowledge_base ?? null,
     isLoading: isLoading || query.isLoading,
     isFetching: isFetching || query.isFetching,
     error: query.error || errors.calendar || errors.weather,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { KNOWLEDGE_BASE, withTotalPages } from "@/lib/ragCorpus";
 import { withAnalytics } from "@/lib/analytics/server";
 
 /**
@@ -61,7 +62,13 @@ async function handlePOST(request: NextRequest) {
     }
 
     const data = await response.json();
-    return NextResponse.json({ success: true, ...data });
+    return NextResponse.json({
+      success: true,
+      ...data,
+      sources: withTotalPages(data?.sources),
+      potential_sources: withTotalPages(data?.potential_sources),
+      knowledge_base: data?.knowledge_base ?? KNOWLEDGE_BASE,
+    });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error("Error in POST /api/ai/pest-disease:", error);

@@ -1,0 +1,59 @@
+{
+  "documents": 13,
+  "pages": 2821,
+  "chunks": 3950,
+  "by_document": {
+    "Agriculture-CPG-2020.pdf": {
+      "total_pages": 454,
+      "chunks": 478
+    },
+    "Cash_Crops.pdf": {
+      "total_pages": 37,
+      "chunks": 273
+    },
+    "Cereals.pdf": {
+      "total_pages": 62,
+      "chunks": 360
+    },
+    "HORTICULTURE.pdf": {
+      "total_pages": 442,
+      "chunks": 451
+    },
+    "ICAR.pdf": {
+      "total_pages": 310,
+      "chunks": 378
+    },
+    "Oilseeds.pdf": {
+      "total_pages": 24,
+      "chunks": 156
+    },
+    "Pulses.pdf": {
+      "total_pages": 20,
+      "chunks": 110
+    },
+    "Rabi-Agro-Advisory-2021-22.pdf": {
+      "total_pages": 755,
+      "chunks": 422
+    },
+    "Schematic_Book_of_Agriculture.pdf": {
+      "total_pages": 80,
+      "chunks": 273
+    },
+    "Summer_Crops.pdf": {
+      "total_pages": 37,
+      "chunks": 213
+    },
+    "pp_kharif.pdf": {
+      "total_pages": 208,
+      "chunks": 348
+    },
+    "pp_rabi.pdf": {
+      "total_pages": 184,
+      "chunks": 305
+    },
+    "pp_veg.pdf": {
+      "total_pages": 208,
+      "chunks": 183
+    }
+  }
+}
