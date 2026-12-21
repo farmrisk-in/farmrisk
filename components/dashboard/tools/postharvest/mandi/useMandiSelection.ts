@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { reverseGeocode } from "@/lib/api/locations";
 import { useMandiData } from "@/hooks/useMandiData";
 import { useSelectedCrop } from "@/hooks/useSelectedCrop";
 import { useLocationContext } from "@/providers/LocationProvider";
@@ -45,10 +47,26 @@ export function useMandiSelection() {
   const [pickedUnit, setPickedUnit] = useState<PriceUnit | null>(null);
   const [qtyText, setQtyText] = useState<string | null>(null);
 
-  const locName = location?.name;
-  const locDisplay = location?.displayName;
+  const lat = location?.lat;
+  const lng = location?.lng;
+  const textState = detectState(location?.displayName, location?.name);
 
-  const state = detectState(locDisplay, locName) ?? "";
+  // A selected farm is labelled with its own name / crop and coordinates, which
+  // name no state. Then look the place up from the farm's coordinates.
+  const geo = useQuery({
+    queryKey: ["mandi-reverse-geocode", lat?.toFixed(3), lng?.toFixed(3)],
+    queryFn: () => reverseGeocode(lat!, lng!),
+    enabled: !textState && lat != null && lng != null,
+    staleTime: Infinity,
+  });
+  const geoText = !textState && geo.data
+    ? [geo.data.district, geo.data.state, geo.data.displayName].filter(Boolean).join(", ")
+    : "";
+
+  const locName = location?.name;
+  const locDisplay = geoText || location?.displayName;
+
+  const state = textState ?? detectState(geoText) ?? "";
   const { data: rows, loading, isFetching, error, refetch } = useMandiData(state);
 
   const commodities = useMemo(() => listCommodities(rows), [rows]);
@@ -71,8 +89,6 @@ export function useMandiSelection() {
     [districts, locDisplay, locName],
   );
 
-  const lat = location?.lat;
-  const lng = location?.lng;
   const report = useMemo((): MandiReport | null => {
     const base = commodity ? buildReport(rows, { commodity, district }) : null;
     if (!base) return null;
@@ -112,6 +128,7 @@ export function useMandiSelection() {
 
   return {
     state,
+    resolvingState: geo.isLoading,
     rows,
     loading,
     isFetching,

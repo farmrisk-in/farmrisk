@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { upstreamHeaders } from "@/lib/upstream";
+import { KNOWLEDGE_BASE, withTotalPages } from "@/lib/ragCorpus";
 import { withAnalytics } from "@/lib/analytics/server";
 
 async function handlePOST(request: NextRequest) {
@@ -53,7 +54,8 @@ async function handlePOST(request: NextRequest) {
       irrigation_insight: data.irrigation_insight ?? null,
       translated: data.translated ?? false,
       language: data.language ?? "en",
-      sources: data.sources ?? [],
+      sources: withTotalPages(data.sources),
+      knowledge_base: data.knowledge_base ?? KNOWLEDGE_BASE,
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {

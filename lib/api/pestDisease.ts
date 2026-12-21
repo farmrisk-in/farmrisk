@@ -7,6 +7,8 @@ export interface PestDiseaseSource {
   crop: string;
   season: string;
   score: number;
+  /** Length of the whole document (added by the RAG server). */
+  total_pages?: number | null;
 }
 
 export interface PestDiseaseAction {
@@ -34,6 +36,8 @@ export interface PestDiseaseCardResponse {
   potential_sources: PestDiseaseSource[];
   /** Deduped union of every cited RAG chunk. */
   sources: PestDiseaseSource[];
+  /** Size of the whole indexed library. */
+  knowledge_base?: { documents: number; pages: number; chunks?: number } | null;
   /** Machine-readable pest index (0-100). */
   score: number;
   /** Main deterministic driver description. */

@@ -581,7 +581,7 @@ export function scoreLightning(
 
   const catLabel =
     (t.lightningCategories as Record<string, string>)[category] ?? category;
-  const lp = { score: Math.round(score), category: catLabel };
+  const lp = { category: catLabel };
   reasons.push(fill(t.lightningIndex, lp));
   if (category === "Severe") {
     reasons.push(t.lightningSevere1);

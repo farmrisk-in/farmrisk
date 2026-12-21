@@ -705,7 +705,6 @@ export default function DownloadTemplate({
               color: riskColor(riskReport.overall.score),
             }}
           >
-            {Math.round(riskReport.overall.score)} ·{" "}
             {translateBand(riskReport.overall.band)}
           </span>
         </div>
@@ -725,9 +724,6 @@ export default function DownloadTemplate({
                 {HAZARD_ICONS[key]}
                 <span className="min-w-0 text-[8px] font-bold text-slate-700 text-center leading-tight">
                   {hazardLabel(key)}
-                </span>
-                <span className="text-[12px] font-black tabular-nums leading-none" style={{ color }}>
-                  {score}
                 </span>
                 <span
                   className="text-[7.5px] font-bold px-1.5 py-0.5 rounded-full"

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { SourcesList } from "@/components/dashboard/shared/SourcesList";
 import { LoaderFive } from "@/components/ui/loader";
 import RiskChart, { riskColor } from "@/components/ui/riskChart";
 import { usePestDisease } from "@/hooks/usePestDisease";
@@ -328,23 +329,7 @@ const PestAndDisease = ({ selectedCrop }: PestAndDiseaseProps) => {
                     {t.dashboard.sourcesDescription}
                   </DialogDescription>
                 </DialogHeader>
-                <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-thin scrollbar-thumb-emerald-500/20 scrollbar-track-transparent">
-                  {Array.from(
-                    new Set(
-                      sources.map(
-                        (s) => s.source || t.dashboard.icarGuideline,
-                      ),
-                    ),
-                  ).map((sourceName, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-lg border border-border bg-emerald-50/5 dark:bg-emerald-950/5 hover:border-emerald-500/20 transition-all font-mono text-xs text-foreground/85 flex items-center gap-2"
-                    >
-                      <span className="text-emerald-500">📄</span>
-                      {sourceName}
-                    </div>
-                  ))}
-                </div>
+                <SourcesList sources={sources} knowledgeBase={card?.knowledge_base} />
               </DialogContent>
             </Dialog>
           ) : (

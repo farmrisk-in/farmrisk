@@ -55,8 +55,7 @@ export const Drawing = ({
                   (category === "High" && t?.dashboard?.riskHigh) ||
                   (category === "Severe" && t?.dashboard?.riskSevere) ||
                   (category === "No Risk" && (t?.dashboard?.hazardBandNoRisk || "No Risk")) ||
-                  category}{" "}
-                ({score}/100)
+                  category}
               </span>
             </div>
           </div>

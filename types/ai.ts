@@ -17,4 +17,6 @@ export interface AIAPIResponse {
   advisory_summary: string;
   irrigation_insight?: string | null;
   sources?: any[];
+  /** Size of the whole indexed library (from the RAG server). */
+  knowledge_base?: { documents: number; pages: number; chunks?: number } | null;
 }

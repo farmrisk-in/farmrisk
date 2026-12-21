@@ -61,7 +61,9 @@ export function MandiPrice() {
   );
 
   let body: ReactNode;
-  if (!sel.state) {
+  if (!sel.state && sel.resolvingState) {
+    body = <LoadingSkeleton label={t.loading} />;
+  } else if (!sel.state) {
     body = <PickStatePanel t={t} />;
   } else if (sel.loading) {
     body = <LoadingSkeleton label={t.loading} />;

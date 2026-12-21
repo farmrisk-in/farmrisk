@@ -5,6 +5,7 @@ import { LoaderFive } from "@/components/ui/loader";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useWeather } from "@/hooks/useWeather";
 import { useAI } from "@/hooks/useAI";
+import { SourcesList } from "@/components/dashboard/shared/SourcesList";
 import { useForecast } from "@/hooks/useForecast";
 import { type CropOption } from "./Overview";
 import {
@@ -32,6 +33,7 @@ const AIOverview = ({ selectedCrop }: AIOverviewProps) => {
   const {
     data: advisoryDataText,
     sources = [],
+    knowledgeBase,
     isLoading: isAiLoading,
     isFetching: isGenerating,
     error: aiError,
@@ -107,21 +109,7 @@ const AIOverview = ({ selectedCrop }: AIOverviewProps) => {
                         {t.dashboard.sourcesDescription}
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="flex-1 overflow-y-auto space-y-2 pr-2 scrollbar-thin scrollbar-thumb-emerald-500/20 scrollbar-track-transparent">
-                      {Array.from(
-                        new Set(
-                          sources.map((s: any) => s.source || t.dashboard.icarGuideline),
-                        ),
-                      ).map((sourceName: any, idx: number) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-lg border border-border bg-emerald-50/5 dark:bg-emerald-950/5 hover:border-emerald-500/20 transition-all font-mono text-xs text-foreground/85 flex items-center gap-2"
-                        >
-                          <span className="text-emerald-500">📄</span>
-                          {sourceName}
-                        </div>
-                      ))}
-                    </div>
+                    <SourcesList sources={sources} knowledgeBase={knowledgeBase} />
                   </DialogContent>
                 </Dialog>
               ) : (

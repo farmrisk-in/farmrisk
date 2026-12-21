@@ -509,7 +509,7 @@ export function HourlyWeatherModal({
                   key={i}
                   className="flex items-center justify-center text-[17px] font-bold border-l border-gray-100 dark:border-gray-800"
                 >
-                  {Math.round(v)}
+                  {Math.round(v)}°
                 </div>
               ))}
             </div>
@@ -540,7 +540,7 @@ export function HourlyWeatherModal({
                   key={i}
                   className="flex items-center justify-center text-[13px] text-blue-600 dark:text-blue-400 font-medium border-l border-gray-100 dark:border-gray-800"
                 >
-                  {v}
+                  {v}%
                 </div>
               ))}
             </div>
@@ -641,13 +641,13 @@ export function HourlyWeatherModal({
                         if (k === "at") {
                           cellContent = (
                             <span className="text-[14px] font-medium text-gray-900 dark:text-gray-100">
-                              {Math.round(v)}
+                              {Math.round(v)}°
                             </span>
                           );
                         } else if (k === "rh" || k === "cc") {
                           cellContent = (
                             <span className="text-[13px] text-gray-600 dark:text-gray-400">
-                              {Math.round(v)}
+                              {Math.round(v)}%
                             </span>
                           );
                         } else if (k === "wg") {
